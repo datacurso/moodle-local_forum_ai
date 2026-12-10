@@ -105,6 +105,11 @@ $string['no_posts'] = 'No posts found in this discussion.';
 $string['nohistory'] = 'No approved, rejected or expired AI responses found.';
 $string['noresponses'] = 'No pending responses for approval.';
 $string['notification_course_label'] = 'Course';
+$string['notification_delayed_fullmessage'] = 'Hello {$a->firstname},
+
+The AI reply for the discussion "{$a->discussion}" in the forum "{$a->forum}" of the course "{$a->course}" could not be generated now because the AI request limit was reached. It was not lost: it will be generated automatically after {$a->when}. Other replies can also be delayed until then.';
+$string['notification_delayed_smallmessage'] = 'AI reply delayed until {$a->when} in "{$a->discussion}"';
+$string['notification_delayed_subject'] = 'AI reply delayed by the request limit';
 $string['notification_fullmessage'] = 'Hello {$a->firstname},
 
 An AI-generated response has been created for the discussion "{$a->discussion}" in the forum "{$a->forum}" (Course: {$a->course}).

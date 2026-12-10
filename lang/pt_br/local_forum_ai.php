@@ -105,6 +105,11 @@ $string['no_posts'] = 'Nenhuma postagem encontrada nesta discussão.';
 $string['nohistory'] = 'Nenhum histórico de respostas de IA aprovadas, rejeitadas ou expiradas.';
 $string['noresponses'] = 'Nenhuma resposta pendente de aprovação.';
 $string['notification_course_label'] = 'Curso';
+$string['notification_delayed_fullmessage'] = 'Olá {$a->firstname},
+
+A resposta de IA para a discussão "{$a->discussion}" do fórum "{$a->forum}" do curso "{$a->course}" não pôde ser gerada agora porque o limite de solicitações de IA foi atingido. Ela não foi perdida: será gerada automaticamente depois de {$a->when}. Outras respostas também podem atrasar até lá.';
+$string['notification_delayed_smallmessage'] = 'Resposta de IA atrasada até {$a->when} em "{$a->discussion}"';
+$string['notification_delayed_subject'] = 'Resposta de IA atrasada pelo limite de solicitações';
 $string['notification_fullmessage'] = 'Olá {$a->firstname},
 
 Uma resposta gerada por IA foi criada para a discussão "{$a->discussion}" no fórum "{$a->forum}" (Curso: {$a->course}).

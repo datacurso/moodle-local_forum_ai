@@ -105,6 +105,11 @@ $string['no_posts'] = 'Keine Beiträge in dieser Diskussion gefunden.';
 $string['nohistory'] = 'Kein Verlauf genehmigter, abgelehnter oder abgelaufener KI-Antworten.';
 $string['noresponses'] = 'Keine Antworten zur Genehmigung ausstehend.';
 $string['notification_course_label'] = 'Kurs';
+$string['notification_delayed_fullmessage'] = 'Hallo {$a->firstname},
+
+Die KI-Antwort für die Diskussion "{$a->discussion}" im Forum "{$a->forum}" des Kurses "{$a->course}" konnte jetzt nicht erstellt werden, weil das KI-Anfragelimit erreicht wurde. Sie ging nicht verloren: Sie wird nach {$a->when} automatisch erstellt. Auch andere Antworten können bis dahin verzögert sein.';
+$string['notification_delayed_smallmessage'] = 'KI-Antwort verzögert bis {$a->when} in "{$a->discussion}"';
+$string['notification_delayed_subject'] = 'KI-Antwort wegen Anfragelimit verzögert';
 $string['notification_fullmessage'] = 'Hallo {$a->firstname},
 
 Für die Diskussion "{$a->discussion}" im Forum "{$a->forum}" (Kurs: {$a->course}) wurde eine KI-generierte Antwort erstellt.

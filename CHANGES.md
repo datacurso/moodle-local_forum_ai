@@ -1,3 +1,14 @@
+## [Unreleased]
+
+### Fixed
+
+- A request refused by the AI provider request limit is no longer retried inside the closed window. The automatic replies and the replies to a new topic put their task back for the moment the limit window ends (read from the provider counter, 15 minutes when it is unknown) instead of failing and being retried by Moodle with growing waits, and the reply is generated after the reset. The teachers who review the replies of the forum get one notification per forum and window saying the replies are delayed and until when. After 12 waits the refusal fails like any other error (`request_limit_test::test_refused_reply_is_put_back_for_the_reset_and_the_teacher_is_told`, `request_limit_test::test_teacher_is_told_once_per_forum_and_window`, `request_limit_test::test_refused_topic_reply_is_put_back_for_the_reset`, `request_limit_test::test_refusal_fails_after_the_maximum_waits`)
+- "Review with AI" keeps showing the refusal with the time the teacher may try again (`request_limit_test::test_grading_refusal_reaches_the_teacher_with_the_time`)
+
+### Documentation
+
+- README: the request limit of the AI provider applies by default to this plugin (30 requests per user per day, replies and gradings count together); the administrator can change it or turn it off in the AI provider settings.
+
 ## [1.1.7] - 2026-11-11
 
 **Compatibility note:** This version is compatible with **Moodle 4.5** only.
