@@ -16,6 +16,7 @@
 
 namespace local_forum_ai;
 
+use local_forum_ai\local\provider_state;
 use local_forum_ai\helper\rubric;
 use local_forum_ai\helper\guide;
 use local_forum_ai\local\payload_pseudonymizer;
@@ -141,20 +142,6 @@ class utils {
     }
 
     /**
-     * Checks whether forum AI feature is globally enabled.
-     *
-     * @return bool
-     */
-    public static function is_feature_enabled(): bool {
-        $enabled = get_config('local_forum_ai', 'enableforumai');
-        if ($enabled === false || $enabled === '') {
-            return true;
-        }
-
-        return !empty($enabled);
-    }
-
-    /**
      * Checks whether forum AI can be enabled globally per forum.
      *
      * @return bool
@@ -169,23 +156,25 @@ class utils {
     }
 
     /**
-     * Checks whether AI features may run: both the Forum AI master switch
-     * and the global AI switch must be on.
+     * Checks whether AI features may run: Forum AI must be enabled in the Datacurso AI provider
+     * and the global AI switch of the plugin must be on.
      *
      * @return bool
      */
     public static function is_ai_available(): bool {
-        return self::is_feature_enabled() && self::is_global_ai_enabled();
+        return provider_state::is_enabled() && self::is_global_ai_enabled();
     }
 
     /**
      * Ensures AI features may run before any data is sent to the AI service.
      *
      * @return void
-     * @throws \moodle_exception When an AI switch is off.
+     * @throws \moodle_exception plugindisabled or plugindisabled_admin (aiprovider_datacurso) when Forum AI
+     *                           is disabled in the provider, error_aidisabled when the global AI switch is off.
      */
     public static function require_ai_available(): void {
-        if (!self::is_ai_available()) {
+        provider_state::require_enabled();
+        if (!self::is_global_ai_enabled()) {
             throw new \moodle_exception('error_aidisabled', 'local_forum_ai');
         }
     }
@@ -569,7 +558,7 @@ class utils {
      * The list is capped to the root post (which defines the topic) plus
      * the most recent posts, to keep the payload bounded in long threads.
      *
-     * Each entry contains the post id, chronological order, author label
+     * Each entry contains its position, chronological order, author label
      * and cleaned message text. Authors are third parties: they travel only as
      * pseudonymised labels, their names inside the texts are replaced and
      * e-mail addresses are masked (FAI-PRIV-001-R1).
@@ -638,8 +627,9 @@ class utils {
         $threadentries = [];
         $order = 1;
         foreach ($entries as [$post, $cleaned, $label]) {
+            // FAI-PRIV-001-R1: the id is the position in the thread, never the Moodle post id.
             $threadentries[] = [
-                'id' => (int)$post->id,
+                'id' => $order,
                 'order' => $order,
                 'author' => $label,
                 'message' => $pseudonymizer->pseudonymize_text($cleaned),
@@ -720,8 +710,9 @@ class utils {
             if ($cleaned === '') {
                 continue;
             }
+            // FAI-PRIV-001-R1: the id is the position in the list, never the Moodle post id.
             $entries[] = [
-                'id' => (int) $post->id,
+                'id' => count($entries) + 1,
                 'order' => count($entries) + 1,
                 'author' => $pseudonymizer->label_for((int) $post->userid),
                 'message' => $pseudonymizer->pseudonymize_text($cleaned),
@@ -856,7 +847,6 @@ class utils {
         foreach ($posts as $p) {
             $discussions[] = [
                 'discussion' => $pseudonymizer->pseudonymize_text($p->name),
-                'discussion_id' => $p->id,
                 'answer' => $pseudonymizer->pseudonymize_text(trim(strip_tags($p->message))),
             ];
         }
@@ -864,7 +854,8 @@ class utils {
         $participation = [
             'userid' => (string)$userid,
             'participation' => [
-                'forum_id' => (string)$forum->id,
+                // FAI-PRIV-001-R1: a request-local reference, never the Moodle forum id.
+                'forum_id' => \local_forum_ai\local\outbound_payload::FORUM_REFERENCE,
                 'forum' => $forum->name,
                 // Whole forum grading setting (not the per-post ratings scale):
                 // numeric maximum, or the option list for named scales.

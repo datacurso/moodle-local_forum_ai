@@ -20,6 +20,7 @@ use core\task\adhoc_task;
 use local_forum_ai\ai_service;
 use local_forum_ai\approval;
 use local_forum_ai\local\payload_pseudonymizer;
+use local_forum_ai\local\request_limit;
 use local_forum_ai\role_checker;
 use local_forum_ai\utils;
 
@@ -167,8 +168,6 @@ class process_ai_post extends adhoc_task {
                 'course' => $course->fullname,
                 'forum' => $forum->name,
                 'discussion' => $pseudonymizer->pseudonymize_text((string)$discussion->name),
-                'discussion_id' => $discussion->id,
-                'postid' => $post->id,
                 'post' => [
                     'subject' => $pseudonymizer->pseudonymize_text((string)$post->subject),
                     'message' => $pseudonymizer->pseudonymize_text($postmessage),
@@ -244,6 +243,12 @@ class process_ai_post extends adhoc_task {
                 }
             }
         } catch (\Exception $e) {
+            // The request limit is not a failure: run again when its window ends instead of retrying inside it.
+            if (isset($discussion, $forum)) {
+                if (request_limit::defer_task($this, $e, (int) $post->userid, $discussion, $forum)) {
+                    return;
+                }
+            }
             debugging('Error in process_ai_post task: ' . $e->getMessage(), DEBUG_DEVELOPER);
             throw $e;
         }

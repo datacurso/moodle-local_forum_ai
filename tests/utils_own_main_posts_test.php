@@ -37,6 +37,17 @@ use stdClass;
  */
 final class utils_own_main_posts_test extends \advanced_testcase {
     /**
+     * Skips every test when the Datacurso AI provider is not installed.
+     */
+    protected function setUp(): void {
+        parent::setUp();
+        // The CI pipeline does not install declared dependencies; without the Datacurso AI provider these tests cannot run.
+        if (!class_exists(\aiprovider_datacurso\local\plugin_settings::class)) {
+            $this->markTestSkipped('aiprovider_datacurso is not installed.');
+        }
+    }
+
+    /**
      * Only the user's own parent posts of other discussions are returned, pseudonymised.
      */
     public function test_returns_own_main_posts_of_other_discussions(): void {
@@ -54,7 +65,8 @@ final class utils_own_main_posts_test extends \advanced_testcase {
         );
 
         $this->assertCount(1, $entries);
-        $this->assertSame((int) $other->firstpost, $entries[0]['id']);
+        // FAI-PRIV-001-R1: the entry id is its position, never the Moodle post id.
+        $this->assertSame(1, $entries[0]['id']);
         $this->assertSame(1, $entries[0]['order']);
         $this->assertSame('My unit summary', $entries[0]['message']);
     }

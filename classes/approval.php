@@ -396,6 +396,57 @@ class approval {
     }
 
     /**
+     * Tells the teachers who review the replies of a discussion that the AI reply is delayed by the request limit.
+     *
+     * The reply is not lost: the task runs again when the limit window ends. The existing approval notification
+     * provider is reused, because a new provider is only registered by a plugin upgrade.
+     *
+     * @param object $discussion The discussion object.
+     * @param object $forum The forum object.
+     * @param int $resetat Moment the reply is tried again (unix time).
+     * @return bool True when at least one teacher was notified.
+     */
+    public static function notify_reply_delayed($discussion, $forum, int $resetat): bool {
+        global $DB;
+
+        try {
+            $course = $DB->get_record('course', ['id' => $forum->course], '*', MUST_EXIST);
+            $cm = get_coursemodule_from_instance('forum', $forum->id, $course->id, false, MUST_EXIST);
+            $recipients = self::get_approval_recipients($discussion, $cm, $course);
+            $a = [
+                'discussion' => $discussion->name,
+                'forum' => $forum->name,
+                'course' => $course->fullname,
+                'when' => userdate($resetat, get_string('strftimedatetime', 'langconfig')),
+            ];
+            $url = new \moodle_url('/local/forum_ai/pending.php', ['courseid' => $course->id]);
+
+            foreach ($recipients as $recipient) {
+                $a['firstname'] = $recipient->firstname;
+                $message = new \core\message\message();
+                $message->component = 'local_forum_ai';
+                $message->name = 'ai_approval_request';
+                $message->userfrom = \core_user::get_noreply_user();
+                $message->userto = $recipient;
+                $message->subject = get_string('notification_delayed_subject', 'local_forum_ai');
+                $message->fullmessage = get_string('notification_delayed_fullmessage', 'local_forum_ai', $a);
+                $message->fullmessageformat = FORMAT_PLAIN;
+                $message->fullmessagehtml = '';
+                $message->smallmessage = get_string('notification_delayed_smallmessage', 'local_forum_ai', $a);
+                $message->notification = 1;
+                $message->contexturl = $url;
+                $message->contexturlname = get_string('pendingresponses', 'local_forum_ai');
+                message_send($message);
+            }
+
+            return !empty($recipients);
+        } catch (\Exception $e) {
+            debugging('Error sending the delayed reply notification: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            return false;
+        }
+    }
+
+    /**
      * Returns the users who must review a pending response of a discussion.
      *
      * Recipients are chosen by capability, never by role shortname, so custom or renamed
