@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Security
+
+- FAI-PRIV-001-R1: the grading request no longer sends `forum_participations[].userid`, so the evaluated student travels without any identifier, not even the site-scoped pseudonym. Each request grades a single participation and the reply is not keyed by user, and the AI service neither requires nor reads that field; the only user pseudonym left in a grading request is the top-level `userid` the provider adds for the requesting teacher (consumption and rate limiting). The privacy metadata field `evaluated_userid` becomes `evaluated_participation` in every language and `_docs/privacy.md` is updated (`outbound_payload_test::test_for_grade_keeps_content_and_drops_identifiers`, `outbound_request_body_test::test_grade_request_body_carries_content_and_no_real_identifier`, `payload_contract_test::test_grade_payload_uses_whole_forum_scale_not_post_scale`, `privacy_provider_test::test_metadata_declares_pseudonymised_identifiers_for_the_ai_service`)
+
 ### Fixed
 
 - FAI-PRIV-001-R1: names are hidden part by part. Each word of a compound name (`de la Cruz Pérez`, `García Márquez`, `Pérez-Cruz`, `María José`) is hidden on its own, accents are ignored in both directions (`Marquez` / `Márquez`) and particles (`de`, `la`, `van`) stay as ordinary words (`payload_pseudonymizer_test::test_compound_surnames_are_hidden_part_by_part`)

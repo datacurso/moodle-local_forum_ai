@@ -82,7 +82,7 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         }
 
         $expected = [
-            'author_name', 'thread_authors', 'post_content', 'grading_configuration', 'evaluated_userid',
+            'author_name', 'thread_authors', 'post_content', 'grading_configuration', 'evaluated_participation',
             'requester', 'provider_fields',
         ];
         foreach ($expected as $key) {

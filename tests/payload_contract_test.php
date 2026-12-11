@@ -454,7 +454,8 @@ final class payload_contract_test extends \advanced_testcase {
         // FAI-PRIV-001-R1: a request-local reference, never the Moodle forum id.
         $this->assertSame(local\outbound_payload::FORUM_REFERENCE, $participation['forum_id']);
         $this->assertSame($fixture->forum->name, $participation['forum']);
-        $this->assertSame((string) $fixture->student->id, $payload['forum_participations'][0]['userid']);
+        // FAI-PRIV-001-R1: the evaluated student travels without any identifier.
+        $this->assertSame(['participation'], array_keys($payload['forum_participations'][0]));
 
         // The student's discussion participation is present.
         $this->assertNotEmpty($participation['discussions']);

@@ -852,8 +852,9 @@ class utils {
             ];
         }
 
+        // FAI-PRIV-001-R1: no identifier of the evaluated student, not even a pseudonym: each
+        // request grades one participation and the reply is not keyed by user.
         $participation = [
-            'userid' => (string)$userid,
             'participation' => [
                 // FAI-PRIV-001-R1: a request-local reference, never the Moodle forum id.
                 'forum_id' => \local_forum_ai\local\outbound_payload::FORUM_REFERENCE,
