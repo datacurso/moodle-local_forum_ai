@@ -52,9 +52,11 @@ Every payload goes through `\local_forum_ai\local\outbound_payload` inside
 
 ### Added by the provider
 
-`aiprovider_datacurso` adds `site_id` (random site UUID), `site_url`, `timezone`, `lang`
+`aiprovider_datacurso` adds `site_id` (random site UUID), `site_url`, `lang`
 and, when the payload has none, the pseudonym of the current user as `userid`. These are
-declared in the provider's own privacy metadata (AIP-PRIV-001-R1).
+declared in the provider's own privacy metadata (AIP-PRIV-001-R1). The user's timezone is
+not sent on the forum routes (`/forum/chat/v2`, `/forum/grade`): the provider sends it only on
+routes that use it.
 
 ## Pseudonyms
 

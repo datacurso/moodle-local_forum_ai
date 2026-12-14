@@ -411,6 +411,30 @@ final class payload_contract_test extends \advanced_testcase {
     }
 
     /**
+     * Every post of the student in a discussion reaches the grading payload, not only one
+     * per discussion (the query used to key its rows by discussion id).
+     */
+    public function test_grade_payload_carries_every_post_of_the_student_in_a_discussion(): void {
+        $this->resetAfterTest();
+
+        $fixture = $this->create_fixture();
+        $this->create_reply($fixture, (int) $fixture->student->id, 'Second contribution');
+        $this->create_reply($fixture, (int) $fixture->student->id, 'Third contribution');
+
+        $payload = utils::build_forum_ai_payload((int) $fixture->cm->id, (int) $fixture->student->id);
+
+        $discussions = $payload['forum_participations'][0]['participation']['discussions'];
+        $this->assertSame(
+            ['Opening topic message', 'Second contribution', 'Third contribution'],
+            array_column($discussions, 'answer')
+        );
+        $this->assertSame(
+            array_fill(0, 3, $fixture->discussion->name),
+            array_column($discussions, 'discussion')
+        );
+    }
+
+    /**
      * MDL-CTR-002: the global grading payload uses the whole-forum grading
      * setting (grade_forum), never the per-post ratings scale, and includes
      * the student's participation.

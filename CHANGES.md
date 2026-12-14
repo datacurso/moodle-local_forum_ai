@@ -1,3 +1,11 @@
+## [Unreleased]
+
+### Fixed
+
+- FAI-PRIV-001-R1: names are hidden part by part. Each word of a compound name (`de la Cruz Pérez`, `García Márquez`, `Pérez-Cruz`, `María José`) is hidden on its own, accents are ignored in both directions (`Marquez` / `Márquez`) and particles (`de`, `la`, `van`) stay as ordinary words (`payload_pseudonymizer_test::test_compound_surnames_are_hidden_part_by_part`)
+- The grading request carried only one post of the student per discussion (the query keyed its rows by discussion id); every post of the student now travels, in order (`payload_contract_test::test_grade_payload_carries_every_post_of_the_student_in_a_discussion`)
+- Privacy declaration and `_docs/privacy.md` said the provider sends the user's timezone with forum requests; it does not on these routes. Corrected in every language (`provider_test::test_external_location_declares_pseudonymised_third_party_authors`)
+
 ## [1.1.7] - 2026-11-11
 
 **Compatibility note:** This version is compatible with **Moodle 4.5** only.
