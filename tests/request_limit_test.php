@@ -325,4 +325,53 @@ final class request_limit_test extends \advanced_testcase {
             $this->assertStringContainsString('1 January 2030', $e->getMessage());
         }
     }
+
+    /**
+     * The moment the service gives is used, not the fixed wait.
+     */
+    public function test_reset_time_uses_the_moment_the_service_gave(): void {
+        $e = new \aiprovider_datacurso\local\request_limit_exceeded(5000);
+        $this->assertSame(5000, request_limit::refusal_reset_time($e, 3, 1000));
+    }
+
+    /**
+     * A moment already past is not trusted: the fixed wait applies.
+     */
+    public function test_reset_time_in_the_past_falls_back_to_the_fixed_wait(): void {
+        $e = new \aiprovider_datacurso\local\request_limit_exceeded(900);
+        $this->assertSame(1000 + request_limit::FALLBACK_WAIT, request_limit::refusal_reset_time($e, 3, 1000));
+    }
+
+    /**
+     * A request in progress is a refusal with a short wait, and is told apart from the limit.
+     */
+    public function test_request_in_progress_is_a_refusal_with_a_short_wait(): void {
+        $inprogress = new \aiprovider_datacurso\local\request_in_progress(1005);
+        $this->assertTrue(request_limit::is_refusal($inprogress));
+        $this->assertTrue(request_limit::is_in_progress($inprogress));
+        $this->assertFalse(request_limit::is_in_progress($this->refusal()));
+        $this->assertSame(1005, request_limit::refusal_reset_time($inprogress, 3, 1000));
+
+        $stale = new \aiprovider_datacurso\local\request_in_progress(900);
+        $this->assertSame(1000 + request_limit::IN_PROGRESS_WAIT, request_limit::refusal_reset_time($stale, 3, 1000));
+    }
+
+    /**
+     * A request in progress puts the task back for a short time and does not alarm the teachers.
+     */
+    public function test_request_in_progress_is_put_back_shortly_without_telling_the_teachers(): void {
+        $this->resetAfterTest();
+        $fixture = $this->create_fixture();
+        $post = $this->create_reply($fixture);
+        $this->inject_failing_client(new \aiprovider_datacurso\local\request_in_progress(time() + 5));
+        $sink = $this->redirectMessages();
+
+        $this->run_task($this->post_task($fixture, $post));
+
+        $tasks = $this->put_back_tasks(task\process_ai_post::class);
+        $this->assertCount(1, $tasks);
+        $this->assertLessThan(time() + request_limit::FALLBACK_WAIT, $tasks[0]->get_next_run_time());
+        $own = array_filter($sink->get_messages(), fn($m) => $m->component === 'local_forum_ai');
+        $this->assertCount(0, $own);
+    }
 }
