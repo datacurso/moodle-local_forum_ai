@@ -346,11 +346,11 @@ final class request_limit_test extends \advanced_testcase {
      * A request in progress is a refusal with a short wait, and is told apart from the limit.
      */
     public function test_request_in_progress_is_a_refusal_with_a_short_wait(): void {
-        $inprogress = new \aiprovider_datacurso\local\request_in_progress(1005);
+        $inprogress = new \aiprovider_datacurso\local\request_in_progress(1500);
         $this->assertTrue(request_limit::is_refusal($inprogress));
         $this->assertTrue(request_limit::is_in_progress($inprogress));
         $this->assertFalse(request_limit::is_in_progress($this->refusal()));
-        $this->assertSame(1005, request_limit::refusal_reset_time($inprogress, 3, 1000));
+        $this->assertSame(1500, request_limit::refusal_reset_time($inprogress, 3, 1000));
 
         $stale = new \aiprovider_datacurso\local\request_in_progress(900);
         $this->assertSame(1000 + request_limit::IN_PROGRESS_WAIT, request_limit::refusal_reset_time($stale, 3, 1000));
@@ -373,5 +373,53 @@ final class request_limit_test extends \advanced_testcase {
         $this->assertLessThan(time() + request_limit::FALLBACK_WAIT, $tasks[0]->get_next_run_time());
         $own = array_filter($sink->get_messages(), fn($m) => $m->component === 'local_forum_ai');
         $this->assertCount(0, $own);
+    }
+
+    /**
+     * A moment out of range (far future, past, zero, negative) is not trusted: the fixed wait applies.
+     *
+     * @dataProvider out_of_range_reset_times
+     * @param int $resetat Moment the service gave.
+     */
+    public function test_reset_time_out_of_range_falls_back_to_the_fixed_wait(int $resetat): void {
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $limit = new \aiprovider_datacurso\local\request_limit_exceeded($resetat);
+        $this->assertSame(1000 + request_limit::FALLBACK_WAIT, request_limit::refusal_reset_time($limit, (int) $user->id, 1000));
+
+        $inprogress = new \aiprovider_datacurso\local\request_in_progress($resetat);
+        $this->assertSame(1000 + request_limit::IN_PROGRESS_WAIT, request_limit::refusal_reset_time($inprogress, (int) $user->id, 1000));
+    }
+
+    /**
+     * Moments the service could send that must not be used.
+     *
+     * @return array
+     */
+    public static function out_of_range_reset_times(): array {
+        return [
+            'far future' => [1000 + 400 * DAYSECS],
+            'a day and a second ahead' => [1000 + DAYSECS + 1],
+            'past' => [500],
+            'zero' => [0],
+            'negative' => [-5],
+            'under the minimum' => [1000 + 29],
+        ];
+    }
+
+    /**
+     * The edges of the range are accepted.
+     */
+    public function test_reset_time_at_the_edges_of_the_range_is_used(): void {
+        $this->assertSame(1030, request_limit::refusal_reset_time(
+            new \aiprovider_datacurso\local\request_limit_exceeded(1030),
+            3,
+            1000
+        ));
+        $this->assertSame(1000 + DAYSECS, request_limit::refusal_reset_time(
+            new \aiprovider_datacurso\local\request_limit_exceeded(1000 + DAYSECS),
+            3,
+            1000
+        ));
     }
 }
