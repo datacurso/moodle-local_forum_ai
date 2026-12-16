@@ -411,8 +411,8 @@ final class payload_contract_test extends \advanced_testcase {
     }
 
     /**
-     * Every post of the student in a discussion reaches the grading payload, not only one
-     * per discussion (the query used to key its rows by discussion id).
+     * MDL-CTR-002: every post of the student in a discussion reaches the grading payload,
+     * not only one per discussion (the query used to key its rows by discussion id).
      */
     public function test_grade_payload_carries_every_post_of_the_student_in_a_discussion(): void {
         $this->resetAfterTest();
@@ -551,17 +551,6 @@ final class payload_contract_test extends \advanced_testcase {
         $this->assertSame('Guide for forum', $participation['assessment_guide']['title']);
         $this->assertSame('Participation', $participation['assessment_guide']['criteria'][0]['criterion']);
         $this->assertSame(10.0, $participation['assessment_guide']['criteria'][0]['maximum_score']);
-    }
-
-    /**
-     * MDL-CTR-002: every post of the student in the same discussion must be
-     * part of the participation sent for global grading.
-     */
-    public function test_grade_payload_includes_all_posts_per_discussion(): void {
-        $this->markTestSkipped(
-            'Se envia una sola publicacion por discusion cuando el estudiante tiene varias — la ' .
-            'calificacion global se basa en participacion incompleta; gap funcional pendiente.'
-        );
     }
 
     /**
