@@ -1,4 +1,6 @@
-## [Unreleased]
+## [1.1.9] - 2026-12-16
+
+**Compatibility note:** This version is compatible only with **Moodle 4.5**.
 
 ### Security
 
