@@ -82,7 +82,7 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         }
 
         $expected = [
-            'author_name', 'thread_authors', 'post_content', 'grading_configuration', 'evaluated_userid',
+            'author_name', 'thread_authors', 'post_content', 'grading_configuration', 'evaluated_participation',
             'requester', 'provider_fields',
         ];
         foreach ($expected as $key) {
@@ -95,6 +95,8 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         $this->assertStringContainsString('[PARTICIPANT_1]', $string('thread_authors'));
         $this->assertStringContainsString('[EMAIL]', $string('post_content'));
         $this->assertStringContainsString('aiprovider_datacurso', $string('provider_fields'));
+        // The provider sends no timezone on the forum routes, so the declaration must not claim it.
+        $this->assertStringContainsString('does not send the timezone', $string('provider_fields'));
     }
 
     /**

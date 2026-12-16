@@ -811,7 +811,7 @@ class utils {
         // Deleted posts and private replies are excluded: the payload must only
         // contain what a normal participant can see.
         $posts = $DB->get_records_sql("
-            SELECT d.id, d.name, p.message
+            SELECT p.id, d.id AS discussionid, d.name, p.message
             FROM {forum_discussions} d
             JOIN {forum_posts} p ON p.discussion = d.id
             WHERE p.userid = ?
@@ -819,6 +819,7 @@ class utils {
             AND p.privatereplyto = 0
             AND p.deleted = 0
             {$groupsql}
+            ORDER BY d.id, p.created, p.id
         ", array_merge([$userid, $forum->id], $groupparams));
 
         // The evaluated student's names, those of the other authors of their discussions
@@ -827,7 +828,7 @@ class utils {
         $pseudonymizer = $pseudonymizer ?? new payload_pseudonymizer();
         $pseudonymizer->set_student($userid);
         if (!empty($posts)) {
-            [$dinsql, $dinparams] = $DB->get_in_or_equal(array_keys($posts));
+            [$dinsql, $dinparams] = $DB->get_in_or_equal(array_unique(array_column($posts, 'discussionid')));
             $authors = $DB->get_recordset_sql("
                 SELECT p.id, p.userid
                   FROM {forum_posts} p
@@ -851,8 +852,9 @@ class utils {
             ];
         }
 
+        // FAI-PRIV-001-R1: no identifier of the evaluated student, not even a pseudonym: each
+        // request grades one participation and the reply is not keyed by user.
         $participation = [
-            'userid' => (string)$userid,
             'participation' => [
                 // FAI-PRIV-001-R1: a request-local reference, never the Moodle forum id.
                 'forum_id' => \local_forum_ai\local\outbound_payload::FORUM_REFERENCE,

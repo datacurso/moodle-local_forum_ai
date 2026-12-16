@@ -122,7 +122,7 @@ class provider implements
                 'post_content' => 'privacy:metadata:datacurso_ai:post_content',
                 'thread_history' => 'privacy:metadata:datacurso_ai:thread_history',
                 'course_activity' => 'privacy:metadata:datacurso_ai:course_activity',
-                'evaluated_userid' => 'privacy:metadata:datacurso_ai:evaluated_userid',
+                'evaluated_participation' => 'privacy:metadata:datacurso_ai:evaluated_participation',
                 'grading_configuration' => 'privacy:metadata:datacurso_ai:grading_configuration',
                 'requester' => 'privacy:metadata:datacurso_ai:requester',
                 'provider_fields' => 'privacy:metadata:datacurso_ai:provider_fields',
