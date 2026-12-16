@@ -174,6 +174,11 @@ class process_ai_discussion extends ai_service_task {
             $airesponse = ai_service::call_ai_service($payload);
             // Markers are restored before the reply is stored or published.
             $replytext = $pseudonymizer->restore_text((string)($airesponse['reply'] ?? ''));
+            if (self::is_empty_reply($replytext)) {
+                // Nothing to review or publish. Not rethrown: a retry would pay the service again.
+                mtrace("local_forum_ai: empty AI reply for discussion {$discussionid}; discarded.");
+                return;
+            }
             $rawgrade = $airesponse['grade'] ?? null;
             $grade = utils::resolve_ai_grade($rawgrade, $scalepayload);
 

@@ -429,14 +429,71 @@ final class task_pipeline_test extends \advanced_testcase {
     }
 
     /**
-     * MDL-INT-017: an empty AI reply should be discarded or flagged instead of
-     * silently creating a pending row / publishing an empty post.
+     * MDL-INT-017: an empty AI reply (no text, only whitespace or only markup) is discarded
+     * and logged, in approval and automatic mode: no pending row, no published post, no retry.
+     *
+     * @dataProvider empty_reply_provider
+     * @param string $reply Reply returned by the AI service.
+     * @param int $requireapproval Whether the forum requires approval.
      */
-    public function test_empty_reply_text_is_discarded_or_warned(): void {
-        $this->markTestSkipped(
-            'Una respuesta con texto vacio igualmente crea la pendiente o publica una publicacion vacia ' .
-            'sin avisar al profesor — el descarte o aviso esta pendiente de implementar.'
-        );
+    public function test_empty_reply_text_is_discarded_or_warned(string $reply, int $requireapproval): void {
+        global $DB;
+
+        $this->resetAfterTest();
+
+        $fixture = $this->create_fixture();
+        $this->set_forum_config($fixture->forum->id, [
+            'require_approval' => $requireapproval,
+            'usedelay' => 0,
+            'graderid' => $fixture->teacher->id,
+        ]);
+        $post = $this->create_reply($fixture, $fixture->student->id, 'Reply that gets an empty answer');
+        $postsbefore = $DB->count_records('forum_posts', ['discussion' => $fixture->discussion->id]);
+
+        $mock = $this->inject_mock(['reply' => $reply]);
+        $messagesink = $this->redirectMessages();
+        $output = $this->run_post_task((int) $post->id, (int) $fixture->cm->id);
+        $messagesink->close();
+
+        $this->assertStringContainsString("empty AI reply for post {$post->id}; discarded", $output);
+        $this->assertSame(0, $DB->count_records('local_forum_ai_pending'));
+        $this->assertSame($postsbefore, $DB->count_records('forum_posts', ['discussion' => $fixture->discussion->id]));
+        $this->assertCount(1, $mock->requests);
+    }
+
+    /**
+     * Empty replies, each in approval and in automatic mode.
+     *
+     * @return array<string, array{0: string, 1: int}>
+     */
+    public static function empty_reply_provider(): array {
+        $replies = ['no text' => '', 'whitespace' => " \n\t ", 'markup only' => '<p>&nbsp;</p><br>'];
+        $cases = [];
+        foreach ($replies as $label => $reply) {
+            $cases["{$label}, approval"] = [$reply, 1];
+            $cases["{$label}, automatic"] = [$reply, 0];
+        }
+        return $cases;
+    }
+
+    /**
+     * MDL-INT-017: the discussion task discards an empty reply in the same way.
+     */
+    public function test_empty_reply_to_discussion_topic_is_discarded(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+
+        $fixture = $this->create_fixture([], [
+            'require_approval' => 1,
+            'enablediainitconversation' => 1,
+        ]);
+
+        $this->inject_mock(['reply' => '<p> </p>']);
+        $output = $this->run_discussion_task((int) $fixture->discussion->id, (int) $fixture->cm->id);
+
+        $this->assertStringContainsString("empty AI reply for discussion {$fixture->discussion->id}; discarded", $output);
+        $this->assertSame(0, $DB->count_records('local_forum_ai_pending'));
     }
 
     /**

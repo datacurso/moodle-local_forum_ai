@@ -24,7 +24,8 @@ use core\task\adhoc_task;
  * Core retries a failed ad-hoc task up to 12 times, and every run calls the AI service again
  * and spends credits. These tasks get their own, lower limit instead: the first run and two
  * retries, with core's growing delay between them. The HTTP timeout of each call is set by
- * the AI provider (aiprovider_datacurso).
+ * the AI provider (aiprovider_datacurso). An empty reply is discarded, not retried: see
+ * {@see self::is_empty_reply()}.
  *
  * @package    local_forum_ai
  * @copyright  2026 Datacurso
@@ -42,5 +43,16 @@ abstract class ai_service_task extends adhoc_task {
      */
     public function __construct() {
         $this->set_attempts_available(self::MAX_ATTEMPTS);
+    }
+
+    /**
+     * Whether an AI reply has no visible text: empty, only whitespace, or only markup.
+     *
+     * @param string $replytext Reply text returned by the AI service.
+     * @return bool
+     */
+    protected static function is_empty_reply(string $replytext): bool {
+        $visible = html_entity_decode(strip_tags($replytext), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return trim(str_replace("\u{00A0}", ' ', $visible)) === '';
     }
 }
