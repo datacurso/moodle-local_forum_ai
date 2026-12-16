@@ -68,15 +68,34 @@ final class lang_strings_test extends \advanced_testcase {
     }
 
     /**
-     * MDL-INT-005: the grader help text must describe the real behaviour (the
-     * grader list also includes users with the rate permission).
+     * MDL-INT-005: the grader help text must describe the real behaviour in every shipped pack:
+     * the list holds the enrolled users who can rate posts or grade the forum
+     * (local_forum_ai_get_grader_options()), not those who can grade assignments.
      */
     public function test_grader_help_text_describes_real_behaviour(): void {
-        $this->markTestSkipped(
-            '[Pendiente:skip] La ayuda de "Usuario calificador" describe un comportamiento '
-            . 'incompleto; debe corregirse el texto antes de poder verificarlo. Caso marcado '
-            . 'Automatizado: no — verificacion manual.'
-        );
+        $listrule = [
+            'de' => 'die Beiträge bewerten oder dieses Forum benoten können',
+            'en' => 'who can rate posts or grade this forum',
+            'es' => 'que pueden valorar mensajes o calificar este foro',
+            'es_mx' => 'que pueden valorar mensajes o calificar este foro',
+            'es_mx_kids' => 'que pueden valorar mensajes o calificar este foro',
+            'fr' => 'qui peuvent évaluer les messages ou noter ce forum',
+            'id' => 'yang dapat memberi peringkat pada postingan atau menilai forum ini',
+            'pt_br' => 'que podem avaliar postagens ou dar nota a este fórum',
+            'ru' => 'которые могут оценивать сообщения или выставлять оценку за этот форум',
+        ];
+        $this->assertSame(self::SHIPPED_PACKS, array_keys($listrule));
+
+        foreach ($listrule as $pack => $phrase) {
+            $strings = $this->load_pack_strings($pack);
+            $this->assertArrayHasKey('autogradegrader_help', $strings, "Pack {$pack} must declare autogradegrader_help.");
+            $this->assertStringContainsString(
+                $phrase,
+                $strings['autogradegrader_help'],
+                "Pack {$pack} must say the grader list holds the users who can rate posts or grade the forum."
+            );
+            $this->assertStringNotContainsStringIgnoringCase('assignment', $strings['autogradegrader_help']);
+        }
     }
 
     /**
