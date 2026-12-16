@@ -257,8 +257,10 @@ function xmldb_local_forum_ai_upgrade($oldversion) {
             set_config('enableforumai', 1, 'local_forum_ai');
         }
 
+        // MDL-INT-033: only seed "Enable AI" when it was never stored. A 0 is an administrator's
+        // deliberate choice to switch the AI off across the site and must survive the upgrade.
         $defaultenabled = get_config('local_forum_ai', 'default_enabled');
-        if ($defaultenabled === false || $defaultenabled === '' || (int)$defaultenabled === 0) {
+        if ($defaultenabled === false || $defaultenabled === '') {
             set_config('default_enabled', 1, 'local_forum_ai');
         }
 
