@@ -16,7 +16,6 @@
 
 namespace local_forum_ai\task;
 
-use core\task\adhoc_task;
 use local_forum_ai\ai_service;
 use local_forum_ai\approval;
 use local_forum_ai\local\payload_pseudonymizer;
@@ -37,7 +36,7 @@ require_once(__DIR__ . '/../../locallib.php');
  * @copyright  2025 Datacurso
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class process_ai_discussion extends adhoc_task {
+class process_ai_discussion extends ai_service_task {
     /**
      * Executes the queued ad-hoc task.
      *

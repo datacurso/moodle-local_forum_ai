@@ -42,6 +42,7 @@ require_once(__DIR__ . '/fixtures/mock_ai_client.php');
  * browser-visibility concern and is left to Behat coverage.
  *
  * @group local_forum_ai
+ * @covers \local_forum_ai\task\ai_service_task
  * @covers \local_forum_ai\task\process_ai_post
  * @covers \local_forum_ai\task\process_ai_discussion
  * @covers \local_forum_ai\task\process_ai_queue
@@ -554,14 +555,62 @@ final class task_pipeline_test extends \advanced_testcase {
     }
 
     /**
-     * MDL-INT-030: the plugin should bound its own retries (limit or timeout)
-     * instead of re-calling the paid service on every framework retry.
+     * MDL-INT-030: the plugin bounds its own retries (ai_service_task::MAX_ATTEMPTS, below
+     * core's 12) instead of re-calling the paid service on every framework retry.
      */
     public function test_service_retries_are_bounded_by_plugin_limit(): void {
-        $this->markTestSkipped(
-            'La tarea reintenta la llamada completa sin limite propio ni timeout, consumiendo creditos ' .
-            'en cada intento — el control de costos esta pendiente de implementar.'
+        global $DB;
+
+        $this->resetAfterTest();
+
+        $fixture = $this->create_fixture();
+        $post = $this->create_reply($fixture, $fixture->student->id, 'Reply hitting a broken service');
+
+        $mock = $this->inject_mock();
+        $mock->fail_with(new \RuntimeException('AI service unavailable'));
+
+        $task = new task\process_ai_post();
+        $task->set_custom_data((object) ['postid' => (int) $post->id, 'cmid' => (int) $fixture->cm->id]);
+        $taskid = \core\task\manager::queue_adhoc_task($task);
+        $this->assertSame(
+            task\ai_service_task::MAX_ATTEMPTS,
+            (int) $DB->get_field('task_adhoc', 'attemptsavailable', ['id' => $taskid])
         );
+
+        // Run the task the way cron does after each failure, until core stops offering it.
+        // Core's own limit (12) is the safety net that ends the loop if the plugin limit is lost.
+        $runs = 0;
+        while ($runs < 12) {
+            $record = $DB->get_record_select('task_adhoc', 'id = ? AND attemptsavailable > 0', [$taskid]);
+            if (!$record) {
+                break;
+            }
+            $queued = \core\task\manager::adhoc_task_from_record($record);
+            $queued->set_lock($this->createMock(\core\lock\lock::class));
+            $runs++;
+            try {
+                $this->run_task_capturing_output($queued);
+                $this->fail('The service failure must be rethrown so the framework retries.');
+            } catch (\RuntimeException $e) {
+                \core\task\manager::adhoc_task_failed($queued);
+            }
+        }
+        $this->resetDebugging();
+
+        $this->assertSame(task\ai_service_task::MAX_ATTEMPTS, $runs);
+        $this->assertCount(task\ai_service_task::MAX_ATTEMPTS, $mock->requests, 'Each run calls the service once.');
+        $this->assertSame(0, (int) $DB->get_field('task_adhoc', 'attemptsavailable', ['id' => $taskid]));
+        $this->assertSame(0, $DB->count_records('local_forum_ai_pending'));
+    }
+
+    /**
+     * MDL-INT-030: the discussion task, the other one that calls the paid service, has the same limit.
+     */
+    public function test_discussion_task_has_the_plugin_attempt_limit(): void {
+        $this->resetAfterTest();
+
+        $this->assertSame(task\ai_service_task::MAX_ATTEMPTS, (new task\process_ai_discussion())->get_attempts_available());
+        $this->assertSame(task\ai_service_task::MAX_ATTEMPTS, (new task\process_ai_post())->get_attempts_available());
     }
 
     /**

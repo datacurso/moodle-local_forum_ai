@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Fixed
+
+- MDL-INT-030: a failed AI reply task (`process_ai_post`, `process_ai_discussion`) was retried by core up to 12 times, and every run called the paid AI service again and spent credits. Both tasks now extend `\local_forum_ai\task\ai_service_task`, which limits them to 3 runs (the first one and two retries, with core's growing delay between them); the HTTP timeout of each call is still set by the AI provider (`task_pipeline_test::test_service_retries_are_bounded_by_plugin_limit`, `task_pipeline_test::test_discussion_task_has_the_plugin_attempt_limit`)
+
 ## [1.1.9] - 2026-12-16
 
 **Compatibility note:** This version is compatible only with **Moodle 4.5**.
