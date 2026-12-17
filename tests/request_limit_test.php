@@ -356,6 +356,44 @@ final class request_limit_test extends \advanced_testcase {
     }
 
     /**
+     * A request counter that could not decide is a refusal with a short wait; a license over its site limit and a
+     * signature that was not accepted are not, because waiting does not fix them.
+     */
+    public function test_request_counter_unavailable_is_a_refusal_with_a_short_wait(): void {
+        $unavailable = new \aiprovider_datacurso\local\request_limit_unavailable();
+        $this->assertTrue(request_limit::is_refusal($unavailable));
+        $this->assertFalse(request_limit::is_in_progress($unavailable));
+        $this->assertSame(1000 + request_limit::UNAVAILABLE_WAIT, request_limit::refusal_reset_time($unavailable, 3, 1000));
+
+        $bycode = new \moodle_exception('request_limit_unavailable', 'aiprovider_datacurso');
+        $this->assertTrue(request_limit::is_refusal($bycode));
+
+        $this->assertFalse(request_limit::is_refusal(new \moodle_exception('request_site_limit_reached', 'aiprovider_datacurso')));
+        $this->assertFalse(request_limit::is_refusal(new \moodle_exception('request_signature_invalid', 'aiprovider_datacurso')));
+        $this->assertFalse(request_limit::is_refusal(new \moodle_exception('httperror', 'aiprovider_datacurso', '', 503)));
+        $this->assertFalse(request_limit::is_refusal(new \moodle_exception('request_limit_unavailable', 'moodle')));
+    }
+
+    /**
+     * A request counter that could not decide puts the task back and does not alarm the teachers.
+     */
+    public function test_request_counter_unavailable_is_put_back_without_telling_the_teachers(): void {
+        $this->resetAfterTest();
+        $fixture = $this->create_fixture();
+        $post = $this->create_reply($fixture);
+        $this->inject_failing_client(new \aiprovider_datacurso\local\request_limit_unavailable());
+        $sink = $this->redirectMessages();
+
+        $this->run_task($this->post_task($fixture, $post));
+
+        $tasks = $this->put_back_tasks(task\process_ai_post::class);
+        $this->assertCount(1, $tasks);
+        $this->assertLessThan(time() + request_limit::FALLBACK_WAIT, $tasks[0]->get_next_run_time());
+        $own = array_filter($sink->get_messages(), fn($m) => $m->component === 'local_forum_ai');
+        $this->assertCount(0, $own);
+    }
+
+    /**
      * A request in progress puts the task back for a short time and does not alarm the teachers.
      */
     public function test_request_in_progress_is_put_back_shortly_without_telling_the_teachers(): void {
