@@ -179,9 +179,9 @@ final class request_limit_test extends \advanced_testcase {
     }
 
     /**
-     * Without a counter the wait is fixed; with one it is the end of the window of the user.
+     * Without a reset time from the service the wait is fixed, whatever an old counter table holds.
      */
-    public function test_reset_time_uses_the_provider_counter_or_a_fixed_wait(): void {
+    public function test_reset_time_is_the_service_one_or_a_fixed_wait(): void {
         global $DB;
 
         $this->resetAfterTest();
@@ -189,20 +189,19 @@ final class request_limit_test extends \advanced_testcase {
         $reset = request_limit::refusal_reset_time($this->refusal(), (int) $user->id, 500);
         $this->assertSame(500 + request_limit::FALLBACK_WAIT, $reset);
 
-        if (!class_exists(\aiprovider_datacurso\local\request_limiter::class)) {
-            $this->markTestSkipped('The provider request limiter is not available.');
-        }
-        $settings = \aiprovider_datacurso\local\limit_settings::get_request_settings(request_limit::SERVICE);
-        $window = \aiprovider_datacurso\local\limit_settings::window_seconds($settings['windowvalue'], $settings['windowunit']);
+        // A row left in the old counter table by an earlier provider is never read: the services count now.
         $start = time() - 120;
-        $DB->insert_record(\aiprovider_datacurso\local\request_limiter::TABLE, (object) [
+        $DB->insert_record('aiprovider_datacurso_reqlimit', (object) [
             'userid' => $user->id,
             'service' => request_limit::SERVICE,
             'windowstart' => $start,
             'requests' => 1,
             'timemodified' => $start,
         ]);
-        $this->assertSame($start + $window, request_limit::refusal_reset_time($this->refusal(), (int) $user->id));
+        $this->assertSame(
+            500 + request_limit::FALLBACK_WAIT,
+            request_limit::refusal_reset_time($this->refusal(), (int) $user->id, 500)
+        );
     }
 
     /**
