@@ -413,10 +413,13 @@ class approval {
             $course = $DB->get_record('course', ['id' => $forum->course], '*', MUST_EXIST);
             $cm = get_coursemodule_from_instance('forum', $forum->id, $course->id, false, MUST_EXIST);
             $recipients = self::get_approval_recipients($discussion, $cm, $course);
+            $modulecontext = \context_module::instance($cm->id);
+            $coursecontext = \context_course::instance($course->id);
+            // The notice is plain text, so the names are filtered and stripped of markup but not entity-encoded.
             $a = [
-                'discussion' => $discussion->name,
-                'forum' => $forum->name,
-                'course' => $course->fullname,
+                'discussion' => format_string($discussion->name, true, ['context' => $modulecontext, 'escape' => false]),
+                'forum' => format_string($forum->name, true, ['context' => $modulecontext, 'escape' => false]),
+                'course' => format_string($course->fullname, true, ['context' => $coursecontext, 'escape' => false]),
             ];
             $url = new \moodle_url('/local/forum_ai/pending.php', ['courseid' => $course->id]);
 

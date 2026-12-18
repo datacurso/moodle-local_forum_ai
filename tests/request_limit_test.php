@@ -506,6 +506,35 @@ final class request_limit_test extends \advanced_testcase {
     }
 
     /**
+     * The names in the delayed-reply notice go through the string formatting of their own context, so markup is gone.
+     */
+    public function test_delayed_notice_formats_the_names(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $fixture = $this->create_fixture();
+        $DB->set_field('course', 'fullname', '<i>Biology</i> 101', ['id' => $fixture->forum->course]);
+        $discussion = clone $fixture->discussion;
+        $discussion->name = '<script>alert(1)</script>Topic';
+        $forum = clone $fixture->forum;
+        $forum->name = '<b>Debates</b>';
+        $sink = $this->redirectMessages();
+
+        \local_forum_ai\approval::notify_reply_delayed($discussion, $forum, 1893495600);
+
+        $own = array_values(array_filter($sink->get_messages(), fn($m) => $m->component === 'local_forum_ai'));
+        $this->assertCount(1, $own);
+        $this->assertStringContainsString('Debates', $own[0]->fullmessage);
+        $this->assertStringContainsString('Biology 101', $own[0]->fullmessage);
+        $this->assertStringContainsString('Topic', $own[0]->smallmessage);
+        foreach ([$own[0]->fullmessage, $own[0]->smallmessage] as $text) {
+            $this->assertStringNotContainsString('<b>', $text);
+            $this->assertStringNotContainsString('<i>', $text);
+            $this->assertStringNotContainsString('<script>', $text);
+        }
+    }
+
+    /**
      * Make the process run like the cron of a Spanish site on a server in London: Spanish, London time, nobody logged in.
      *
      * @return void
