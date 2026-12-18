@@ -100,6 +100,33 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
     }
 
     /**
+     * FAI-PRIV-001-R1: the declaration says what the AI service keeps, how to erase it and why the pseudonym is stable.
+     *
+     * The service processes the forum requests in memory and stores no content; it only records the consumption
+     * of each request under the pseudonym, and it has no route to erase that record.
+     *
+     * @covers ::get_metadata
+     */
+    public function test_external_location_declares_what_the_service_keeps_and_the_stable_pseudonym(): void {
+        $collection = new collection('local_forum_ai');
+        provider::get_metadata($collection);
+
+        $fields = [];
+        foreach ($collection->get_collection() as $item) {
+            if ($item instanceof external_location && $item->get_name() === 'datacurso_ai') {
+                $fields = $item->get_privacy_fields();
+            }
+        }
+
+        $this->assertArrayHasKey('service_retention', $fields);
+        $text = get_string_manager()->get_string($fields['service_retention'], 'local_forum_ai', null, 'en');
+        $this->assertStringContainsString('does not store', $text);
+        $this->assertStringContainsString('no route to erase', $text);
+        $this->assertStringContainsString('Datacurso support', $text);
+        $this->assertStringContainsString('same for every request', $text);
+    }
+
+    /**
      * All personal-data tables must be declared, including the processing queue.
      *
      * @covers ::get_metadata

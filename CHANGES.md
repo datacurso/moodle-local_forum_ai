@@ -13,6 +13,10 @@ Request limit v2, privacy fixes and clearer messages when the AI usage limit is 
 - The time to retry that the service gives is trusted only between 30 seconds and one day ahead; a request that is still running (`request_in_progress`) is retried shortly and does not notify the teachers (`request_limit_test`)
 - "Review with AI" keeps showing the refusal with the time the teacher may try again (`request_limit_test::test_grading_refusal_reaches_the_teacher_with_the_time`)
 
+### Privacy
+
+- FAI-PRIV-001-R1: the privacy declaration now says what the AI service keeps and why the pseudonym is stable. The forum routes of the service process each request in memory and store no content (no database, cache, queue or file), so there is no remote copy of the posts to erase; the service only records the consumption of each request under the pseudonym of the requesting user, in the token manager, which has no route to erase it, so the declaration says it is erased through Datacurso support quoting the pseudonym. The pseudonym stays the same for every request of a user on the site on purpose, because the usage limit is counted per person; it is not correlatable across sites (a secret per site). New field `service_retention` of the external location, in every language pack (`tests/privacy/provider_test.php`, `test_external_location_declares_what_the_service_keeps_and_the_stable_pseudonym`)
+
 ### Documentation
 
 - README: the request limit of the AI provider applies by default to this plugin (30 requests per user per day, replies and gradings count together); the administrator can change it or turn it off in the AI provider settings.

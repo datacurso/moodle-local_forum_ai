@@ -125,6 +125,7 @@ class provider implements
                 'evaluated_participation' => 'privacy:metadata:datacurso_ai:evaluated_participation',
                 'grading_configuration' => 'privacy:metadata:datacurso_ai:grading_configuration',
                 'requester' => 'privacy:metadata:datacurso_ai:requester',
+                'service_retention' => 'privacy:metadata:datacurso_ai:service_retention',
                 'provider_fields' => 'privacy:metadata:datacurso_ai:provider_fields',
             ],
             'privacy:metadata:datacurso_ai'
