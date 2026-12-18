@@ -417,25 +417,40 @@ class approval {
                 'discussion' => $discussion->name,
                 'forum' => $forum->name,
                 'course' => $course->fullname,
-                'when' => userdate($resetat, get_string('strftimedatetime', 'langconfig')),
             ];
             $url = new \moodle_url('/local/forum_ai/pending.php', ['courseid' => $course->id]);
 
             foreach ($recipients as $recipient) {
-                $a['firstname'] = $recipient->firstname;
+                // Each notice is written in the language and time zone of its recipient, not of the cron process.
+                $previouslang = force_current_language((string) ($recipient->lang ?? ''));
+                try {
+                    $a['firstname'] = $recipient->firstname;
+                    $a['when'] = userdate(
+                        $resetat,
+                        get_string('strftimedatetime', 'langconfig'),
+                        \core_date::get_user_timezone($recipient)
+                    );
+                    $subject = get_string('notification_delayed_subject', 'local_forum_ai');
+                    $fullmessage = get_string('notification_delayed_fullmessage', 'local_forum_ai', $a);
+                    $smallmessage = get_string('notification_delayed_smallmessage', 'local_forum_ai', $a);
+                    $contexturlname = get_string('pendingresponses', 'local_forum_ai');
+                } finally {
+                    force_current_language($previouslang);
+                }
+
                 $message = new \core\message\message();
                 $message->component = 'local_forum_ai';
                 $message->name = 'ai_approval_request';
                 $message->userfrom = \core_user::get_noreply_user();
                 $message->userto = $recipient;
-                $message->subject = get_string('notification_delayed_subject', 'local_forum_ai');
-                $message->fullmessage = get_string('notification_delayed_fullmessage', 'local_forum_ai', $a);
+                $message->subject = $subject;
+                $message->fullmessage = $fullmessage;
                 $message->fullmessageformat = FORMAT_PLAIN;
                 $message->fullmessagehtml = '';
-                $message->smallmessage = get_string('notification_delayed_smallmessage', 'local_forum_ai', $a);
+                $message->smallmessage = $smallmessage;
                 $message->notification = 1;
                 $message->contexturl = $url;
-                $message->contexturlname = get_string('pendingresponses', 'local_forum_ai');
+                $message->contexturlname = $contexturlname;
                 message_send($message);
             }
 

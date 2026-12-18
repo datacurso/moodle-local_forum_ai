@@ -459,4 +459,71 @@ final class request_limit_test extends \advanced_testcase {
             1000
         ));
     }
+
+    /**
+     * The delayed-reply notice is written for the teacher who receives it, whatever the language and time zone of
+     * the background process that sends it.
+     */
+    public function test_delayed_notice_uses_the_language_and_time_zone_of_the_teacher(): void {
+        global $CFG, $DB;
+
+        $this->resetAfterTest();
+        $this->simulate_cron_in_spanish();
+        $fixture = $this->create_fixture();
+        $DB->set_field('user', 'lang', 'en', ['id' => $fixture->teacher->id]);
+        $DB->set_field('user', 'timezone', 'America/Bogota', ['id' => $fixture->teacher->id]);
+        $sink = $this->redirectMessages();
+
+        $this->assertTrue(\local_forum_ai\approval::notify_reply_delayed($fixture->discussion, $fixture->forum, 1893495600));
+
+        $own = array_values(array_filter($sink->get_messages(), fn($m) => $m->component === 'local_forum_ai'));
+        $this->assertCount(1, $own);
+        $this->assertSame('AI reply delayed by the request limit', $own[0]->subject);
+        $this->assertStringContainsString('1 January 2030, 6:00 AM', $own[0]->fullmessage);
+        $this->assertStringContainsString('1 January 2030, 6:00 AM', $own[0]->smallmessage);
+        $this->assertSame('es', $CFG->lang, 'The process language is restored after the notice.');
+    }
+
+    /**
+     * A teacher who reads Spanish keeps getting the delayed-reply notice in Spanish, in the time of the teacher.
+     */
+    public function test_delayed_notice_of_a_spanish_teacher_is_in_spanish(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $this->simulate_cron_in_spanish();
+        $fixture = $this->create_fixture();
+        $DB->set_field('user', 'lang', 'es', ['id' => $fixture->teacher->id]);
+        $DB->set_field('user', 'timezone', 'America/Bogota', ['id' => $fixture->teacher->id]);
+        $sink = $this->redirectMessages();
+
+        \local_forum_ai\approval::notify_reply_delayed($fixture->discussion, $fixture->forum, 1893495600);
+
+        $own = array_values(array_filter($sink->get_messages(), fn($m) => $m->component === 'local_forum_ai'));
+        $this->assertCount(1, $own);
+        $this->assertStringContainsString('Respuesta de IA retrasada', $own[0]->subject);
+        $this->assertStringContainsString('06:00', $own[0]->fullmessage);
+    }
+
+    /**
+     * Make the process run like the cron of a Spanish site on a server in London: Spanish, London time, nobody logged in.
+     *
+     * @return void
+     */
+    private function simulate_cron_in_spanish(): void {
+        global $CFG;
+        $langdir = $CFG->dataroot . '/lang/es';
+        if (!is_dir($langdir)) {
+            mkdir($langdir, $CFG->directorypermissions, true);
+        }
+        file_put_contents(
+            $langdir . '/langconfig.php',
+            "<?php\n\$string['thislanguage'] = 'Espanol';\n\$string['thislanguageint'] = 'Spanish';\n"
+            . "\$string['strftimedatetime'] = '%d de %B de %Y, %H:%M';\n"
+        );
+        get_string_manager()->reset_caches();
+        $CFG->lang = 'es';
+        $CFG->timezone = 'Europe/London';
+        $this->setUser(0);
+    }
 }
