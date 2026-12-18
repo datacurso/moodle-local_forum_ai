@@ -396,6 +396,72 @@ class approval {
     }
 
     /**
+     * Tells the teachers who review the replies of a discussion that the AI reply is delayed by the request limit.
+     *
+     * The reply is not lost: the task runs again when the limit window ends. The existing approval notification
+     * provider is reused, because a new provider is only registered by a plugin upgrade.
+     *
+     * @param object $discussion The discussion object.
+     * @param object $forum The forum object.
+     * @param int $resetat Moment the reply is tried again (unix time).
+     * @return bool True when at least one teacher was notified.
+     */
+    public static function notify_reply_delayed($discussion, $forum, int $resetat): bool {
+        global $DB;
+
+        try {
+            $course = $DB->get_record('course', ['id' => $forum->course], '*', MUST_EXIST);
+            $cm = get_coursemodule_from_instance('forum', $forum->id, $course->id, false, MUST_EXIST);
+            $recipients = self::get_approval_recipients($discussion, $cm, $course);
+            $a = [
+                'discussion' => $discussion->name,
+                'forum' => $forum->name,
+                'course' => $course->fullname,
+            ];
+            $url = new \moodle_url('/local/forum_ai/pending.php', ['courseid' => $course->id]);
+
+            foreach ($recipients as $recipient) {
+                // Each notice is written in the language and time zone of its recipient, not of the cron process.
+                $previouslang = force_current_language((string) ($recipient->lang ?? ''));
+                try {
+                    $a['firstname'] = $recipient->firstname;
+                    $a['when'] = userdate(
+                        $resetat,
+                        get_string('strftimedatetime', 'langconfig'),
+                        \core_date::get_user_timezone($recipient)
+                    );
+                    $subject = get_string('notification_delayed_subject', 'local_forum_ai');
+                    $fullmessage = get_string('notification_delayed_fullmessage', 'local_forum_ai', $a);
+                    $smallmessage = get_string('notification_delayed_smallmessage', 'local_forum_ai', $a);
+                    $contexturlname = get_string('pendingresponses', 'local_forum_ai');
+                } finally {
+                    force_current_language($previouslang);
+                }
+
+                $message = new \core\message\message();
+                $message->component = 'local_forum_ai';
+                $message->name = 'ai_approval_request';
+                $message->userfrom = \core_user::get_noreply_user();
+                $message->userto = $recipient;
+                $message->subject = $subject;
+                $message->fullmessage = $fullmessage;
+                $message->fullmessageformat = FORMAT_PLAIN;
+                $message->fullmessagehtml = '';
+                $message->smallmessage = $smallmessage;
+                $message->notification = 1;
+                $message->contexturl = $url;
+                $message->contexturlname = $contexturlname;
+                message_send($message);
+            }
+
+            return !empty($recipients);
+        } catch (\Exception $e) {
+            debugging('Error sending the delayed reply notification: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            return false;
+        }
+    }
+
+    /**
      * Returns the users who must review a pending response of a discussion.
      *
      * Recipients are chosen by capability, never by role shortname, so custom or renamed

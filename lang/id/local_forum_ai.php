@@ -105,6 +105,11 @@ $string['no_posts'] = 'Tidak ada posting dalam diskusi ini.';
 $string['nohistory'] = 'Tidak ada riwayat respon AI yang disetujui, ditolak, atau kedaluwarsa.';
 $string['noresponses'] = 'Tidak ada respon yang menunggu persetujuan.';
 $string['notification_course_label'] = 'Kursus';
+$string['notification_delayed_fullmessage'] = 'Halo {$a->firstname},
+
+Balasan AI untuk diskusi "{$a->discussion}" di forum "{$a->forum}" pada kursus "{$a->course}" belum dapat dibuat karena batas permintaan AI tercapai. Balasan tidak hilang: akan dibuat otomatis setelah {$a->when}. Balasan lain juga dapat tertunda hingga saat itu.';
+$string['notification_delayed_smallmessage'] = 'Balasan AI tertunda hingga {$a->when} di "{$a->discussion}"';
+$string['notification_delayed_subject'] = 'Balasan AI tertunda oleh batas permintaan';
 $string['notification_fullmessage'] = 'Halo {$a->firstname},
 
 Jawaban yang dihasilkan AI telah dibuat untuk diskusi "{$a->discussion}" di forum "{$a->forum}" (Kursus: {$a->course}).

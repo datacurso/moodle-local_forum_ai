@@ -105,6 +105,11 @@ $string['no_posts'] = 'Aucun message trouvé dans cette discussion.';
 $string['nohistory'] = 'Aucun historique de réponses IA approuvées, rejetées ou expirées.';
 $string['noresponses'] = 'Aucune réponse en attente d’approbation.';
 $string['notification_course_label'] = 'Cours';
+$string['notification_delayed_fullmessage'] = 'Bonjour {$a->firstname},
+
+La réponse IA pour la discussion "{$a->discussion}" du forum "{$a->forum}" du cours "{$a->course}" n\'a pas pu être générée maintenant car la limite de requêtes IA a été atteinte. Elle n\'est pas perdue : elle sera générée automatiquement après {$a->when}. D\'autres réponses peuvent aussi être retardées jusque-là.';
+$string['notification_delayed_smallmessage'] = 'Réponse IA retardée jusqu\'à {$a->when} dans "{$a->discussion}"';
+$string['notification_delayed_subject'] = 'Réponse IA retardée par la limite de requêtes';
 $string['notification_fullmessage'] = 'Bonjour {$a->firstname},
 
 Une réponse générée par IA a été créée pour la discussion "{$a->discussion}" dans le forum "{$a->forum}" (Cours : {$a->course}).

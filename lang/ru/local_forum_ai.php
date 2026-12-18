@@ -105,6 +105,11 @@ $string['no_posts'] = 'В этом обсуждении сообщений не 
 $string['nohistory'] = 'Нет истории одобренных, отклонённых или истёкших ответов ИИ.';
 $string['noresponses'] = 'Нет ожидающих одобрения ответов.';
 $string['notification_course_label'] = 'Курс';
+$string['notification_delayed_fullmessage'] = 'Здравствуйте, {$a->firstname}!
+
+Ответ ИИ для обсуждения "{$a->discussion}" в форуме "{$a->forum}" курса "{$a->course}" сейчас не удалось создать, так как достигнут лимит запросов ИИ. Он не потерян: будет создан автоматически после {$a->when}. Другие ответы тоже могут быть задержаны до этого времени.';
+$string['notification_delayed_smallmessage'] = 'Ответ ИИ задержан до {$a->when} в "{$a->discussion}"';
+$string['notification_delayed_subject'] = 'Ответ ИИ задержан из-за лимита запросов';
 $string['notification_fullmessage'] = 'Здравствуйте, {$a->firstname},
 
 Для обсуждения "{$a->discussion}" на форуме "{$a->forum}" (Курс: {$a->course}) был сгенерирован ответ с использованием ИИ.

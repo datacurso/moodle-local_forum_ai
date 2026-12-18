@@ -216,3 +216,9 @@ All past AI responses — whether approved or rejected — are logged for tracea
    The detailed view displays both the original forum thread and the corresponding AI reply (approved or rejected).
 
    ![History_details](./_docs/images/local_forum_ai_history_details.png)
+
+## Request limit
+
+The AI provider counts the requests of every user before they leave the site. For this plugin the limit is **on by default: 30 requests per user per day** (automatic replies and "Review with AI" gradings count together). The site administrator can change the value, or turn the limit off, in the settings of the AI provider (Datacurso).
+
+When the limit is reached, "Review with AI" shows the time the teacher can try again. An automatic reply is not lost: it waits for the end of the window and is generated then, and the teachers who review the replies of the forum receive one notification per window saying the replies are delayed.
