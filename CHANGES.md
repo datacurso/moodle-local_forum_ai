@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+
+## [1.1.10] - 2026-12-18
+
+Request limit v2, privacy fixes and clearer messages when the AI usage limit is reached. The AI provider now words the refusals in plain language and tells the moment to try again as "today at 9:03 PM", "tomorrow at 8:00 AM" or "on Monday 21 December at 8:00 AM", in the time zone and language of the user, without the year.
+
 ### Fixed
 
 - The notification that a reply is delayed by the request limit is written for each teacher: the texts and the moment the reply is tried again use the language and the time zone of the recipient instead of those of the background process (`request_limit_test::test_delayed_notice_uses_the_language_and_time_zone_of_the_teacher`, `request_limit_test::test_delayed_notice_of_a_spanish_teacher_is_in_spanish`)
