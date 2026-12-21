@@ -71,20 +71,20 @@ class restore_local_forum_ai_plugin extends restore_local_plugin {
     public function after_restore_course() {
         global $DB;
 
-        mtrace(">> [local_forum_ai] Restoring configuration and pending data...");
+        $this->log_restore("[local_forum_ai] Restoring configuration and pending data");
 
         // Restore configurations.
         foreach ($this->tempconfigs as $config) {
             $newforumid = $this->get_mappingid('forum', $config->forumid);
             if (!$newforumid) {
-                mtrace("   - Skipped config (original forum {$config->forumid} not mapped)");
+                $this->log_restore("[local_forum_ai] Skipped config (original forum {$config->forumid} not mapped)");
                 continue;
             }
 
             // Keep any existing restored/manual config row intact. Restore only seeds
             // config when the forum does not already have one.
             if ($DB->record_exists('local_forum_ai_config', ['forumid' => $newforumid])) {
-                mtrace("   - Existing config kept for forum={$newforumid}");
+                $this->log_restore("[local_forum_ai] Existing config kept for forum={$newforumid}");
                 continue;
             }
 
@@ -116,7 +116,7 @@ class restore_local_forum_ai_plugin extends restore_local_plugin {
             $record->timemodified = $config->timemodified;
 
             $DB->insert_record('local_forum_ai_config', $record);
-            mtrace("   + Config restored for forum={$newforumid}");
+            $this->log_restore("[local_forum_ai] Config restored for forum={$newforumid}");
         }
 
         // Restore pendings.
@@ -126,7 +126,7 @@ class restore_local_forum_ai_plugin extends restore_local_plugin {
             $newuserid = $this->get_mappingid('user', $pending->creator_userid);
 
             if (!$newforumid || !$newdiscussionid) {
-                mtrace("   - Skipped pending (missing forum/discussion mapping)");
+                $this->log_restore("[local_forum_ai] Skipped pending (missing forum/discussion mapping)");
                 continue;
             }
 
@@ -161,9 +161,25 @@ class restore_local_forum_ai_plugin extends restore_local_plugin {
             $record->approved_at = property_exists($pending, 'approved_at') ? $pending->approved_at : null;
 
             $DB->insert_record('local_forum_ai_pending', $record);
-            mtrace("   + Pending restored for forum={$newforumid}, discussion={$newdiscussionid}");
+            $this->log_restore("[local_forum_ai] Pending restored for forum={$newforumid}, discussion={$newdiscussionid}");
         }
 
-        mtrace(">> [local_forum_ai] Restoration finished ✅");
+        $this->log_restore("[local_forum_ai] Restoration finished");
+    }
+
+    /**
+     * Write a progress message to the restore log, never to the page or the command output.
+     *
+     * The restore logger decides where debug messages go (file, database or nowhere), as it does for
+     * the restore steps of Moodle core.
+     *
+     * @param string $message Message to log.
+     * @return void
+     */
+    private function log_restore(string $message): void {
+        if (empty($this->step)) {
+            return;
+        }
+        $this->step->log($message, backup::LOG_DEBUG);
     }
 }
