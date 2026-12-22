@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Fixed
+
+- FAI-SEC-010: an approval that coincided with the expiry of pending responses, which takes no lock, published the reply and left its row as `expired`, with an error for the approver. A published response is now always recorded as approved (`cleanup_expired_test::test_expiry_during_approval_keeps_published_response_approved`)
+
 
 ## [1.1.9] - 2026-12-21
 
