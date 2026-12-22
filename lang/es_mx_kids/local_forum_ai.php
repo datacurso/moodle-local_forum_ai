@@ -105,6 +105,11 @@ $string['no_posts'] = 'No se encontraron posts en este debate.';
 $string['nohistory'] = 'Aquí no hay respuestas de la IA aprobadas, rechazadas o vencidas todavía.';
 $string['noresponses'] = 'No hay respuestas pendientes de aprobación.';
 $string['notification_course_label'] = 'Curso';
+$string['notification_delayed_fullmessage'] = 'Hola {$a->firstname},
+
+La respuesta de IA para la discusión "{$a->discussion}" del foro "{$a->forum}" del curso "{$a->course}" no se pudo generar ahora porque se alcanzó el límite de solicitudes de IA. No se perdió: se generará automáticamente después del {$a->when}. Otras respuestas también pueden retrasarse hasta entonces.';
+$string['notification_delayed_smallmessage'] = 'Respuesta de IA retrasada hasta el {$a->when} en "{$a->discussion}"';
+$string['notification_delayed_subject'] = 'Respuesta de IA retrasada por el límite de solicitudes';
 $string['notification_fullmessage'] = 'Hola {$a->firstname},
 
 Se ha generado una respuesta con IA para la discusión "{$a->discussion}" en el foro "{$a->forum}" (Curso: {$a->course}).
@@ -141,6 +146,7 @@ $string['privacy:metadata:datacurso_ai:grading_configuration'] = 'Cuando tu prof
 $string['privacy:metadata:datacurso_ai:post_content'] = 'El texto de tu publicación y el título del debate que se envían a la IA. Los nombres tuyos y de tus compañeros se cambian por etiquetas y los correos por [EMAIL].';
 $string['privacy:metadata:datacurso_ai:provider_fields'] = 'El plugin del proveedor de IA (aiprovider_datacurso) agrega a cada solicitud el identificador y la dirección del sitio, y el código secreto y el idioma de quien hace la solicitud; en estas solicitudes del foro no envía la zona horaria; puedes ver la declaración de privacidad de ese plugin.';
 $string['privacy:metadata:datacurso_ai:requester'] = 'Cuando un profe pide a la IA que revise una participación, la solicitud se hace a nombre de ese profe.';
+$string['privacy:metadata:datacurso_ai:service_retention'] = 'El servicio de IA de Datacurso procesa cada solicitud en memoria y no guarda las publicaciones del foro, así que no hay nada de ellos que borrar allí. Solo registra el consumo de cada solicitud (ruta, plugin, sitio y el seudónimo del usuario que la hace) para la facturación y el límite de uso. Los servicios no tienen una ruta para borrar ese registro: se pide al soporte de Datacurso que lo borre, indicando el seudónimo. El seudónimo es el mismo en todas las solicitudes de un usuario de este sitio a propósito, porque el límite de uso se cuenta por persona.';
 $string['privacy:metadata:datacurso_ai:thread_authors'] = 'Las personas que escribieron antes en el debate (tus compañeros y profes) no se envían con su nombre: la IA solo ve etiquetas como [PARTICIPANT_1], que no cambian dentro de una misma solicitud.';
 $string['privacy:metadata:datacurso_ai:thread_history'] = 'Los mensajes anteriores del debate, escritos por otras personas, para que la IA entienda la conversación; sus nombres se cambian por etiquetas y los correos por [EMAIL].';
 $string['privacy:metadata:datacurso_ai:userid'] = 'Un código secreto que te representa cuando se envía la solicitud a la IA; no es tu número de usuario y no se puede usar para saber quién eres.';

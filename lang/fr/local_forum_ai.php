@@ -105,6 +105,11 @@ $string['no_posts'] = 'Aucun message trouvé dans cette discussion.';
 $string['nohistory'] = 'Aucun historique de réponses IA approuvées, rejetées ou expirées.';
 $string['noresponses'] = 'Aucune réponse en attente d’approbation.';
 $string['notification_course_label'] = 'Cours';
+$string['notification_delayed_fullmessage'] = 'Bonjour {$a->firstname},
+
+La réponse IA pour la discussion "{$a->discussion}" du forum "{$a->forum}" du cours "{$a->course}" n\'a pas pu être générée maintenant car la limite de requêtes IA a été atteinte. Elle n\'est pas perdue : elle sera générée automatiquement après {$a->when}. D\'autres réponses peuvent aussi être retardées jusque-là.';
+$string['notification_delayed_smallmessage'] = 'Réponse IA retardée jusqu\'à {$a->when} dans "{$a->discussion}"';
+$string['notification_delayed_subject'] = 'Réponse IA retardée par la limite de requêtes';
 $string['notification_fullmessage'] = 'Bonjour {$a->firstname},
 
 Une réponse générée par IA a été créée pour la discussion "{$a->discussion}" dans le forum "{$a->forum}" (Cours : {$a->course}).
@@ -141,6 +146,7 @@ $string['privacy:metadata:datacurso_ai:grading_configuration'] = 'Dans une requ�
 $string['privacy:metadata:datacurso_ai:post_content'] = 'Texte du message du forum et titre de la discussion envoyés au service d’IA. Les noms de l’auteur et des participants du fil sont remplacés par leurs étiquettes et les adresses de courriel sont masquées en [EMAIL].';
 $string['privacy:metadata:datacurso_ai:provider_fields'] = 'Le plugin du fournisseur d’IA (aiprovider_datacurso) ajoute à chaque requête l’identifiant du site, l’URL du site ainsi que le pseudonyme et la langue de l’utilisateur au nom duquel elle est effectuée ; il n’envoie pas le fuseau horaire dans ces requêtes de forum ; voir la déclaration de confidentialité de ce plugin.';
 $string['privacy:metadata:datacurso_ai:requester'] = 'Une requête d’évaluation par l’IA est effectuée au nom de l’enseignant qui la demande, et le fournisseur d’IA l’attribue à cet enseignant.';
+$string['privacy:metadata:datacurso_ai:service_retention'] = 'Le service d’IA de Datacurso traite chaque requête en mémoire et ne conserve pas les messages du forum, il n’y a donc rien à y effacer. Il enregistre seulement la consommation de chaque requête (route, plugin, site et pseudonyme de l’utilisateur qui la fait) pour la facturation et la limite d’utilisation. Les services n’ont pas de route pour effacer cet enregistrement : demandez au support de Datacurso de l’effacer en indiquant le pseudonyme. Le pseudonyme est le même pour toutes les requêtes d’un utilisateur de ce site, volontairement, car la limite d’utilisation est comptée par personne.';
 $string['privacy:metadata:datacurso_ai:thread_authors'] = 'Auteurs des messages précédents de la discussion, qui sont des tiers (camarades et enseignants), envoyés uniquement sous des étiquettes pseudonymisées comme [PARTICIPANT_1], stables au sein d’une même requête.';
 $string['privacy:metadata:datacurso_ai:thread_history'] = 'Texte des messages précédents de la discussion, rédigés par des tiers, envoyé comme contexte de conversation avec les noms des participants remplacés et les adresses de courriel masquées.';
 $string['privacy:metadata:datacurso_ai:userid'] = 'Un pseudonyme de l’utilisateur au nom duquel la requête à l’IA est effectuée : un jeton propre au site, dérivé d’un secret qui ne quitte jamais le site, jamais l’ID utilisateur Moodle.';

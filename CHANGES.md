@@ -1,6 +1,11 @@
-## [1.1.9] - 2026-12-16
+## [Unreleased]
+
+
+## [1.1.9] - 2026-12-21
 
 **Compatibility note:** This version is compatible only with **Moodle 4.5**.
+
+Request limit v2, privacy fixes and clearer messages when the AI usage limit is reached. The AI provider now words the refusals in plain language and tells the moment to try again as "today at 9:03 PM", "tomorrow at 8:00 AM" or "on Monday 21 December at 8:00 AM", in the time zone and language of the user, without the year.
 
 ### Security
 
@@ -15,6 +20,20 @@
 - MDL-INT-005: the help of "Recorded grader for auto approvals" said only users who can grade assignments are listed. It now says, in every language, that the AI response is published on behalf of that user, and that the list holds the enrolled users who can rate posts or grade the forum, plus the grader already saved if they are no longer enrolled (`lang_strings_test::test_grader_help_text_describes_real_behaviour`)
 - MDL-INT-033: upgrading from 1.0.5 or earlier switched "Enable AI" (`default_enabled`, the site-wide switch) back on when the administrator had switched it off, because the 2026050702 upgrade step treated a stored 0 as unset. It now seeds the setting only when it was never stored. Sites that already went through that step keep the value it left: if you upgraded from 1.0.5 or earlier with the AI switched off, check "Enable AI" in the plugin settings (`settings_and_defaults_test::test_pre_106_transition_keeps_ai_disabled`, `settings_and_defaults_test::test_pre_106_transition_seeds_ai_enabled_when_unset`)
 - MDL-INT-030: a failed AI reply task (`process_ai_post`, `process_ai_discussion`) was retried by core up to 12 times, and every run called the paid AI service again and spent credits. Both tasks now extend `\local_forum_ai\task\ai_service_task`, which limits them to 3 runs (the first one and two retries, with core's growing delay between them); the HTTP timeout of each call is still set by the AI provider (`task_pipeline_test::test_service_retries_are_bounded_by_plugin_limit`, `task_pipeline_test::test_discussion_task_has_the_plugin_attempt_limit`)
+- The notification that a reply is delayed by the request limit is written for each teacher: the texts and the moment the reply is tried again use the language and the time zone of the recipient instead of those of the background process (`request_limit_test::test_delayed_notice_uses_the_language_and_time_zone_of_the_teacher`, `request_limit_test::test_delayed_notice_of_a_spanish_teacher_is_in_spanish`)
+- A request refused because the request counter of the Datacurso services could not decide (`request_limit_unavailable`) is put back for five minutes like a request in progress, without telling the teachers, instead of failing and being retried with growing waits. A license over its site limit and a refused signature do not pass with time, so they keep failing like any other error with the provider message (`request_limit_test::test_request_counter_unavailable_is_a_refusal_with_a_short_wait`)
+- A request refused by the AI provider request limit is no longer retried inside the closed window. The automatic replies and the replies to a new topic put their task back for the moment the limit window ends (the reset time the service gives, 15 minutes when it gives none) instead of failing and being retried by Moodle with growing waits, and the reply is generated after the reset. The teachers who review the replies of the forum get one notification per forum and window saying the replies are delayed and until when. After 12 waits the refusal fails like any other error (`request_limit_test::test_refused_reply_is_put_back_for_the_reset_and_the_teacher_is_told`, `request_limit_test::test_teacher_is_told_once_per_forum_and_window`, `request_limit_test::test_refused_topic_reply_is_put_back_for_the_reset`, `request_limit_test::test_refusal_fails_after_the_maximum_waits`)
+- The time to retry that the service gives is trusted only between 30 seconds and one day ahead; a request that is still running (`request_in_progress`) is retried shortly and does not notify the teachers (`request_limit_test`)
+- "Review with AI" keeps showing the refusal with the time the teacher may try again (`request_limit_test::test_grading_refusal_reaches_the_teacher_with_the_time`)
+- A course restore no longer prints the progress of the Forum AI data (`>> [local_forum_ai] Restoring configuration and pending data...`) to the page or the command output, which broke the output of the pages and web services that run a restore and made the PHPUnit tests of other plugins that restore a course report risky output. The messages now go to the restore log as debug messages, as the restore steps of Moodle core do (`restore_log_test::test_restore_without_step_prints_nothing`, `restore_log_test::test_every_case_is_logged_as_debug`, `restore_log_test::test_empty_restore_logs_only_start_and_end`)
+
+### Privacy
+
+- FAI-PRIV-001-R1: the privacy declaration now says what the AI service keeps and why the pseudonym is stable. The forum routes of the service process each request in memory and store no content (no database, cache, queue or file), so there is no remote copy of the posts to erase; the service only records the consumption of each request under the pseudonym of the requesting user, in the token manager, which has no route to erase it, so the declaration says it is erased through Datacurso support quoting the pseudonym. The pseudonym stays the same for every request of a user on the site on purpose, because the usage limit is counted per person; it is not correlatable across sites (a secret per site). New field `service_retention` of the external location, in every language pack (`tests/privacy/provider_test.php`, `test_external_location_declares_what_the_service_keeps_and_the_stable_pseudonym`)
+
+### Documentation
+
+- README: the request limit of the AI provider applies by default to this plugin (30 requests per user per day, replies and gradings count together); the administrator can change it or turn it off in the AI provider settings.
 
 ## [1.1.7] - 2026-11-11
 

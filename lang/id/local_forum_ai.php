@@ -105,6 +105,11 @@ $string['no_posts'] = 'Tidak ada posting dalam diskusi ini.';
 $string['nohistory'] = 'Tidak ada riwayat respon AI yang disetujui, ditolak, atau kedaluwarsa.';
 $string['noresponses'] = 'Tidak ada respon yang menunggu persetujuan.';
 $string['notification_course_label'] = 'Kursus';
+$string['notification_delayed_fullmessage'] = 'Halo {$a->firstname},
+
+Balasan AI untuk diskusi "{$a->discussion}" di forum "{$a->forum}" pada kursus "{$a->course}" belum dapat dibuat karena batas permintaan AI tercapai. Balasan tidak hilang: akan dibuat otomatis setelah {$a->when}. Balasan lain juga dapat tertunda hingga saat itu.';
+$string['notification_delayed_smallmessage'] = 'Balasan AI tertunda hingga {$a->when} di "{$a->discussion}"';
+$string['notification_delayed_subject'] = 'Balasan AI tertunda oleh batas permintaan';
 $string['notification_fullmessage'] = 'Halo {$a->firstname},
 
 Jawaban yang dihasilkan AI telah dibuat untuk diskusi "{$a->discussion}" di forum "{$a->forum}" (Kursus: {$a->course}).
@@ -141,6 +146,7 @@ $string['privacy:metadata:datacurso_ai:grading_configuration'] = 'Dalam perminta
 $string['privacy:metadata:datacurso_ai:post_content'] = 'Teks posting forum dan judul diskusi yang dikirim ke layanan AI. Nama penulis dan peserta utas diganti dengan labelnya dan alamat email disamarkan sebagai [EMAIL].';
 $string['privacy:metadata:datacurso_ai:provider_fields'] = 'Plugin penyedia AI (aiprovider_datacurso) menambahkan ke setiap permintaan pengenal situs, URL situs, serta pseudonim dan bahasa pengguna yang atas namanya permintaan dibuat; zona waktu tidak dikirim pada permintaan forum ini; lihat pernyataan privasi plugin tersebut.';
 $string['privacy:metadata:datacurso_ai:requester'] = 'Permintaan penilaian AI dibuat atas nama pengajar yang memintanya, dan penyedia AI mengaitkannya dengan pengajar tersebut.';
+$string['privacy:metadata:datacurso_ai:service_retention'] = 'Layanan AI Datacurso memproses setiap permintaan di memori dan tidak menyimpan kiriman forum, jadi tidak ada yang perlu dihapus di sana. Layanan hanya mencatat konsumsi setiap permintaan (rute, plugin, situs, dan pseudonim pengguna yang membuat permintaan) untuk penagihan dan batas penggunaan. Layanan tidak memiliki rute untuk menghapus catatan itu: minta dukungan Datacurso menghapusnya dengan menyebutkan pseudonimnya. Pseudonim sengaja sama untuk setiap permintaan seorang pengguna di situs ini, karena batas penggunaan dihitung per orang.';
 $string['privacy:metadata:datacurso_ai:thread_authors'] = 'Penulis posting sebelumnya dalam diskusi, yang merupakan pihak ketiga (teman sekelas dan pengajar), hanya dikirim sebagai label pseudonim seperti [PARTICIPANT_1] yang tetap sama dalam satu permintaan.';
 $string['privacy:metadata:datacurso_ai:thread_history'] = 'Teks posting sebelumnya dalam diskusi, yang ditulis oleh pihak ketiga, dikirim sebagai konteks percakapan dengan nama peserta diganti dan alamat email disamarkan.';
 $string['privacy:metadata:datacurso_ai:userid'] = 'Pseudonim pengguna yang atas namanya permintaan AI dibuat: token khusus situs yang diturunkan dengan rahasia yang tidak pernah keluar dari situs, bukan ID pengguna Moodle.';
