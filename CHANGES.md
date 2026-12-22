@@ -2,6 +2,7 @@
 
 ### Fixed
 
+- The list of pending responses shows the post the AI replies to, instead of the first post of the discussion; it falls back to the first post when that one was deleted or is a private reply (`locallib_test::test_get_pending_shows_the_post_being_answered`)
 - FAI-SEC-010: an approval that coincided with the expiry of pending responses, which takes no lock, published the reply and left its row as `expired`, with an error for the approver. A published response is now always recorded as approved (`cleanup_expired_test::test_expiry_during_approval_keeps_published_response_approved`)
 
 
