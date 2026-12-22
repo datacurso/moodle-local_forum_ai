@@ -57,7 +57,8 @@ function local_forum_ai_get_pending(int $courseid, int $forumid = 0, int $userid
                     SELECT id FROM {modules} WHERE name = 'forum'
               )
               JOIN {user} u ON u.id = p.creator_userid
-              JOIN {forum_posts} fp ON fp.id = d.firstpost
+         LEFT JOIN {forum_posts} pp ON pp.id = p.parentpostid AND pp.discussion = d.id AND pp.privatereplyto = 0
+              JOIN {forum_posts} fp ON fp.id = COALESCE(pp.id, d.firstpost)
              WHERE p.status = :status
                AND f.course = :courseid
                AND cm.deletioninprogress = 0

@@ -219,6 +219,6 @@ All past AI responses — whether approved or rejected — are logged for tracea
 
 ## Request limit
 
-The AI provider counts the requests of every user before they leave the site. For this plugin the limit is **on by default: 30 requests per user per day** (automatic replies and "Review with AI" gradings count together). The site administrator can change the value, or turn the limit off, in the settings of the AI provider (Datacurso).
+The Datacurso AI service counts the requests of every user. For this plugin the limit is **on by default: 30 requests per user per day** (automatic replies and "Review with AI" gradings count together). The site administrator can lower the value in the settings of the AI provider (Datacurso). The AI service enforces the default as a maximum: a higher value, or the limit switched off in Moodle, has no effect, and only DataCurso support can raise it for a site. What the administrator can switch off there is the "one request at a time" rule.
 
 When the limit is reached, "Review with AI" shows the time the teacher can try again. An automatic reply is not lost: it waits for the end of the window and is generated then, and the teachers who review the replies of the forum receive one notification per window saying the replies are delayed.

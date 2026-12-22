@@ -143,12 +143,19 @@ class approval {
                 $approvedat = ', approved_at = :approvedat';
                 $params['approvedat'] = $now;
             }
+            // Expiry takes no lock and may land while the post is being published: a
+            // response that is now public is recorded as approved, not as expired.
+            $from = 'status = :pending';
+            if ($publish !== null) {
+                $from = "(status = :pending OR status = :expired)";
+                $params['expired'] = 'expired';
+            }
             // Record who managed the response without touching creator_userid:
             // the originating student's identity must survive for traceability.
             $DB->execute(
                 "UPDATE {local_forum_ai_pending}
                     SET status = :to, action_userid = :actorid, timemodified = :now{$approvedat}
-                  WHERE id = :id AND status = :pending",
+                  WHERE id = :id AND {$from}",
                 $params
             );
 

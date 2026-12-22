@@ -279,6 +279,40 @@ final class cleanup_expired_test extends \advanced_testcase {
     }
 
     /**
+     * Expiry takes no lock: a response published while it expired must still end approved.
+     *
+     * The interleaving is reproduced by running both expiry writers inside the approval,
+     * both before and after the post is linked to the row. Covers: FAI-SEC-010.
+     *
+     * @covers ::local_forum_ai_mark_pending_expired
+     * @covers ::local_forum_ai_expire_pending
+     */
+    public function test_expiry_during_approval_keeps_published_response_approved(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $setup = $this->create_setup(['cutoffdate' => time() - DAYSECS]);
+
+        approval::transition_pending(
+            (int) $setup->pendingid,
+            'approved',
+            (int) get_admin()->id,
+            static function (\stdClass $current) use ($DB, $setup): void {
+                local_forum_ai_mark_pending_expired([(int) $current->id], time());
+                $DB->set_field('local_forum_ai_pending', 'postid', $setup->discussion->firstpost, ['id' => $current->id]);
+                local_forum_ai_expire_pending($current);
+            }
+        );
+
+        $this->assertSame(
+            'approved',
+            $DB->get_field('local_forum_ai_pending', 'status', ['id' => $setup->pendingid], MUST_EXIST)
+        );
+    }
+
+    /**
      * Expired responses never count as used follow-up question turns.
      *
      * @covers \local_forum_ai\utils::count_prior_ai_turns_in_thread
