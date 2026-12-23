@@ -216,3 +216,9 @@ All past AI responses — whether approved or rejected — are logged for tracea
    The detailed view displays both the original forum thread and the corresponding AI reply (approved or rejected).
 
    ![History_details](./_docs/images/local_forum_ai_history_details.png)
+
+## Request limit
+
+The Datacurso AI service counts the requests of every user. For this plugin the limit is **on by default: 30 requests per user per day** (automatic replies and "Review with AI" gradings count together). The value cannot be changed from Moodle with the AI provider of Moodle 5.x (up to 2.5.0); DataCurso support can raise it for a site.
+
+When the limit is reached, "Review with AI" says so, with the time the teacher can try again when the AI provider gives it. An automatic reply is not lost: it is put back and tried again until the limit allows it, and the teachers who review the replies of the forum receive one notification per window saying the replies are delayed.

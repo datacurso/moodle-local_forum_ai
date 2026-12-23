@@ -63,8 +63,13 @@ final class outbound_payload {
     /** @var string[] Top-level fields of a /forum/grade request. */
     public const GRADE_FIELDS = ['forum_participations', 'lang'];
 
-    /** @var string[] Fields of one entry of forum_participations. */
-    public const PARTICIPATION_ENTRY_FIELDS = ['userid', 'participation'];
+    /**
+     * @var string[] Fields of one entry of forum_participations.
+     *
+     * No userid: each request grades a single participation and the reply is not keyed by user,
+     * so the evaluated student travels without any identifier (FAI-PRIV-001-R1).
+     */
+    public const PARTICIPATION_ENTRY_FIELDS = ['participation'];
 
     /** @var string[] Fields of the participation block. */
     public const PARTICIPATION_FIELDS = ['forum_id', 'forum', 'scale', 'rubric', 'assessment_guide', 'discussions'];
@@ -111,9 +116,6 @@ final class outbound_payload {
         $participations = [];
         foreach ((array) ($payload['forum_participations'] ?? []) as $item) {
             $item = self::only((array) $item, self::PARTICIPATION_ENTRY_FIELDS);
-            if (isset($item['userid'])) {
-                $item['userid'] = self::pseudonymise($item['userid']);
-            }
 
             $participation = self::only((array) ($item['participation'] ?? []), self::PARTICIPATION_FIELDS);
             $participation['forum_id'] = self::FORUM_REFERENCE;

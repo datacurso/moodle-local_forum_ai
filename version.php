@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_forum_ai';
-$plugin->release = '1.1.8';
-$plugin->version = 2026111200;
+$plugin->release = '1.1.10';
+$plugin->version = 2026122300;
 $plugin->requires = 2025041400; // Moodle 5.0.
 $plugin->maturity = MATURITY_STABLE;
 $plugin->supported = [500, 503];

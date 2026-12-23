@@ -142,10 +142,9 @@ final class outbound_request_body_test extends \advanced_testcase {
 
         // No real identifier of a person or an activity.
         $this->assert_no_real_identifier($raw, $people);
-        $this->assertSame(
-            outbound_privacy::pseudonymise_userid($people->student->id),
-            $body['forum_participations'][0]['userid']
-        );
+        // The evaluated student travels without any identifier, not even a pseudonym.
+        $this->assertSame(['participation'], array_keys($body['forum_participations'][0]));
+        $this->assertStringNotContainsString(outbound_privacy::pseudonymise_userid($people->student->id), $raw);
         $this->assertSame(outbound_privacy::pseudonymise_userid($people->teacher->id), $body['userid']);
         $this->assertSame(outbound_payload::FORUM_REFERENCE, $participation['forum_id']);
     }

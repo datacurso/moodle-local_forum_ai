@@ -246,6 +246,37 @@ final class locallib_test extends \advanced_testcase {
     }
 
     /**
+     * The pending list shows the post the AI replies to, and the first post when that one is gone or private.
+     */
+    public function test_get_pending_shows_the_post_being_answered(): void {
+        global $DB;
+        $this->resetAfterTest();
+
+        $data = $this->setup_rated_forum();
+        $this->setAdminUser();
+        $this->insert_pending($data);
+        $discussion = $DB->get_record('forum_discussions', ['id' => $data['post']->discussion], '*', MUST_EXIST);
+        $first = $DB->get_field('forum_posts', 'message', ['id' => $discussion->firstpost], MUST_EXIST);
+        $reply = $this->getDataGenerator()->get_plugin_generator('mod_forum')->create_post([
+            'discussion' => $discussion->id, 'parent' => $discussion->firstpost,
+            'userid' => $data['student']->id, 'message' => 'Why at night?',
+        ]);
+        $DB->set_field('local_forum_ai_pending', 'parentpostid', $reply->id, []);
+        $shown = static function () use ($data): string {
+            $rows = local_forum_ai_get_pending($data['course']->id);
+            return reset($rows)->discussionmessage;
+        };
+
+        $this->assertSame('Why at night?', $shown());
+
+        $DB->set_field('forum_posts', 'privatereplyto', $data['student']->id, ['id' => $reply->id]);
+        $this->assertSame($first, $shown());
+
+        $DB->set_field('local_forum_ai_pending', 'parentpostid', 9999999, []);
+        $this->assertSame($first, $shown());
+    }
+
+    /**
      * The exact page logic — building the user with
      * username_load_fields_from_object() and calling fullname() on it — must
      * work on pending rows without missing-name-field debugging notices.

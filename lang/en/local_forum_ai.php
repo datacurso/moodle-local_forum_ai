@@ -39,7 +39,7 @@ $string['allowedroles_help'] = 'Select which user roles the AI is allowed to res
 $string['alreadysubmitted'] = 'This request has already been approved, rejected, or does not exist.';
 $string['approve'] = 'Approve';
 $string['autogradegrader'] = 'Recorded grader for auto approvals';
-$string['autogradegrader_help'] = 'Select the user who will be recorded as the grader whenever AI feedback is auto approved. Only users who can grade assignments in this course are listed.';
+$string['autogradegrader_help'] = 'Select the user on whose behalf the AI response is published, and who is recorded as the grader, when it is approved automatically. The list shows the users enrolled in this course who can rate posts or grade this forum, plus the grader already saved here if they are no longer enrolled.';
 $string['backtocourse'] = 'Back to course';
 $string['backtodiscussion'] = 'Back to discussion';
 $string['backup:includeai'] = 'Include AI forum data in backups';
@@ -65,6 +65,7 @@ $string['enabled'] = 'Enable AI';
 $string['enablediainitconversation'] = 'Enable AI response to the discussion topic';
 $string['enablediainitconversation_help'] = 'Enabling this option will allow the AI ​​to respond to the initial message that starts the discussion. It is also recommended to select the Teacher role in the following field. If the forum is graded and this option is off, the AI does not grade the opening post of each discussion.';
 $string['enablediainitconversation_warning'] = 'This forum is graded but the AI response to the discussion topic is off: the AI will not grade the opening post of each discussion.';
+$string['error_ai_request_limit'] = 'You have reached the limit of AI requests, or another request of yours is still running. Please try again later.';
 $string['error_aidisabled'] = 'AI features are currently disabled by the site administrator.';
 $string['error_airequest'] = 'The AI response could not be loaded. Please try again later or contact your administrator.';
 $string['error_allowedrolesrequired'] = 'Select at least one role the AI may respond to.';
@@ -105,6 +106,11 @@ $string['no_posts'] = 'No posts found in this discussion.';
 $string['nohistory'] = 'No approved, rejected or expired AI responses found.';
 $string['noresponses'] = 'No pending responses for approval.';
 $string['notification_course_label'] = 'Course';
+$string['notification_delayed_fullmessage'] = 'Hello {$a->firstname},
+
+The AI reply for the discussion "{$a->discussion}" in the forum "{$a->forum}" of the course "{$a->course}" could not be generated now because the AI request limit was reached. It was not lost: it will be generated automatically after {$a->when}. Other replies can also be delayed until then.';
+$string['notification_delayed_smallmessage'] = 'AI reply delayed until {$a->when} in "{$a->discussion}"';
+$string['notification_delayed_subject'] = 'AI reply delayed by the request limit';
 $string['notification_fullmessage'] = 'Hello {$a->firstname},
 
 An AI-generated response has been created for the discussion "{$a->discussion}" in the forum "{$a->forum}" (Course: {$a->course}).
@@ -136,11 +142,12 @@ $string['preview'] = 'AI Message';
 $string['privacy:metadata:datacurso_ai'] = 'Forum post content is sent to the external Datacurso AI service to generate replies and evaluations.';
 $string['privacy:metadata:datacurso_ai:author_name'] = 'Name of the post author, sent only as the pseudonymised label [STUDENT_NAME] and restored in the AI reply before it is stored.';
 $string['privacy:metadata:datacurso_ai:course_activity'] = 'Course, forum and discussion names that contextualize the AI request.';
-$string['privacy:metadata:datacurso_ai:evaluated_userid'] = 'In an AI grading request, a pseudonym of the student whose forum participation is evaluated (never their Moodle user ID), with the text of their posts and the titles of their discussions (their name replaced by [STUDENT_NAME] and e-mail addresses masked as [EMAIL]). No forum, discussion or post ID is sent.';
+$string['privacy:metadata:datacurso_ai:evaluated_participation'] = 'In an AI grading request, the text of the posts and the titles of the discussions of the student whose forum participation is evaluated (their name replaced by [STUDENT_NAME] and e-mail addresses masked as [EMAIL]). No user ID or pseudonym of the student and no forum, discussion or post ID is sent.';
 $string['privacy:metadata:datacurso_ai:grading_configuration'] = 'In an AI grading request, the whole-forum grading setting: the maximum grade or scale and the rubric or marking guide definition.';
 $string['privacy:metadata:datacurso_ai:post_content'] = 'Text of the forum post and the discussion title sent to the AI service. The names of the author and of the thread participants are replaced by their labels and e-mail addresses are masked as [EMAIL].';
-$string['privacy:metadata:datacurso_ai:provider_fields'] = 'The AI provider plugin (aiprovider_datacurso) adds to every request the site identifier, the site URL and the pseudonym, timezone and language of the user on whose behalf it is made; see the privacy declaration of that plugin.';
+$string['privacy:metadata:datacurso_ai:provider_fields'] = 'The AI provider plugin (aiprovider_datacurso) adds to every request the site identifier, the site URL and the pseudonym and the language of the user on whose behalf it is made; it does not send the timezone on these forum requests; see the privacy declaration of that plugin.';
 $string['privacy:metadata:datacurso_ai:requester'] = 'An AI grading request is made on behalf of the teacher who requests it, and the AI provider attributes it to that teacher.';
+$string['privacy:metadata:datacurso_ai:service_retention'] = 'The Datacurso AI service processes each request in memory and does not store the forum posts, so there is nothing of them to erase there. The services keep the usage limit counters and the technical records of each request under the pseudonym of the user who makes it. Erasing and exporting them is requested from Datacurso support, quoting the pseudonym. The consumption of each request is recorded, under the same pseudonym, in the credit ledger of the Datacurso shop for billing, and is kept while the license exists. Erasing and exporting that ledger is not automatic by default: it is requested from Datacurso support, quoting the pseudonym. The pseudonym is the same for every request of a user on this site on purpose, because the usage limit is counted per person.';
 $string['privacy:metadata:datacurso_ai:thread_authors'] = 'Authors of the previous posts of the discussion, who are third parties (classmates and teachers), sent only as pseudonymised labels such as [PARTICIPANT_1] that are stable within one request.';
 $string['privacy:metadata:datacurso_ai:thread_history'] = 'Text of the previous posts of the discussion, written by third parties, sent as conversation context with participant names replaced and e-mail addresses masked.';
 $string['privacy:metadata:datacurso_ai:userid'] = 'A pseudonym of the user on whose behalf the AI request is made: a site-scoped token derived with a secret that never leaves the site, never the Moodle user ID.';

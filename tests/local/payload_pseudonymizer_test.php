@@ -78,6 +78,75 @@ final class payload_pseudonymizer_test extends \advanced_testcase {
     }
 
     /**
+     * FAI-PRIV-001-R1: a compound surname hides every part of it, also when the text carries
+     * only one part, drops the accent or joins the parts with a hyphen. Particles on their
+     * own are ordinary words and stay.
+     *
+     * @dataProvider compound_surname_provider
+     * @param string $firstname First name of the student.
+     * @param string $lastname Stored surname.
+     * @param string $text Text written by a classmate.
+     * @param string $expected Text that may leave the site.
+     */
+    public function test_compound_surnames_are_hidden_part_by_part(
+        string $firstname,
+        string $lastname,
+        string $text,
+        string $expected
+    ): void {
+        $this->resetAfterTest();
+
+        $student = $this->getDataGenerator()->create_user(['firstname' => $firstname, 'lastname' => $lastname]);
+
+        $pseudonymizer = new payload_pseudonymizer();
+        $pseudonymizer->set_student((int) $student->id);
+
+        $this->assertSame($expected, $pseudonymizer->pseudonymize_text($text));
+    }
+
+    /**
+     * Real-world compound surnames and how classmates write them.
+     *
+     * @return array[]
+     */
+    public static function compound_surname_provider(): array {
+        return [
+            'only the last part of the surname' => [
+                'Ana', 'de la Cruz', 'I agree with Cruz about the plan.',
+                'I agree with [STUDENT_NAME] about the plan.',
+            ],
+            'whole compound surname' => [
+                'Ana', 'de la Cruz', 'I agree with Ana de la Cruz and with de la Cruz.',
+                'I agree with [STUDENT_NAME] and with [STUDENT_NAME].',
+            ],
+            'two surnames, second part only' => [
+                'Luis', 'García Márquez', 'Márquez wrote that the exam was fair.',
+                '[STUDENT_NAME] wrote that the exam was fair.',
+            ],
+            'accent dropped in the text' => [
+                'Luis', 'García Márquez', 'Garcia and Marquez agree, as MARQUEZ said.',
+                '[STUDENT_NAME] and [STUDENT_NAME] agree, as [STUDENT_NAME] said.',
+            ],
+            'accent added in the text' => [
+                'Maria', 'Perez', 'Pérez and María opened the thread.',
+                '[STUDENT_NAME] and [STUDENT_NAME] opened the thread.',
+            ],
+            'hyphenated surname' => [
+                'Sofia', 'Pérez-Cruz', 'Cruz and Pérez answered; Pérez-Cruz too.',
+                '[STUDENT_NAME] and [STUDENT_NAME] answered; [STUDENT_NAME] too.',
+            ],
+            'particles alone stay' => [
+                'Ana', 'del Río', 'Del Río said that the town del norte is long; Río agreed.',
+                '[STUDENT_NAME] said that the town del norte is long; [STUDENT_NAME] agreed.',
+            ],
+            'compound first name' => [
+                'María José', 'Ortiz', 'José and María José thanked Ortiz.',
+                '[STUDENT_NAME] and [STUDENT_NAME] thanked [STUDENT_NAME].',
+            ],
+        ];
+    }
+
+    /**
      * E-mail addresses are masked and the mask is never restored.
      */
     public function test_emails_are_masked(): void {
