@@ -2,6 +2,7 @@
 
 ### Fixed
 
+- FAI-PRIV-001-R1: the privacy declaration no longer says that the consumption record can only be erased through Datacurso support. The AI provider (1.10.3 or later) erases and exports it through the Privacy API: the pseudonym is removed and the consumption is kept without a link to the person. Support is only needed for what the services cannot erase automatically, such as the shop credit ledger where that is not supported. Updated in every language (`provider_test::test_external_location_declares_what_the_service_keeps_and_the_stable_pseudonym`)
 - The list of pending responses shows the post the AI replies to, instead of the first post of the discussion; it falls back to the first post when that one was deleted or is a private reply (`locallib_test::test_get_pending_shows_the_post_being_answered`)
 - FAI-SEC-010: an approval that coincided with the expiry of pending responses, which takes no lock, published the reply and left its row as `expired`, with an error for the approver. A published response is now always recorded as approved (`cleanup_expired_test::test_expiry_during_approval_keeps_published_response_approved`)
 
