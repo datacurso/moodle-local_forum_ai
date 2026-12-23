@@ -122,8 +122,11 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         $text = get_string_manager()->get_string($fields['service_retention'], 'local_forum_ai', null, 'en');
         $this->assertStringContainsString('does not store', $text);
         $this->assertStringNotContainsString('no route to erase', $text);
-        $this->assertStringContainsString('erases and exports that record through the Privacy API', $text);
-        $this->assertStringContainsString('removes the pseudonym', $text);
+        $this->assertStringContainsString('erases and exports them through the Privacy API', $text);
+        // The consumption is in the shop, which is not erased automatically by default.
+        $this->assertStringContainsString('credit ledger of the Datacurso shop', $text);
+        $this->assertStringContainsString('not automatic by default', $text);
+        $this->assertStringNotContainsString('removes the pseudonym', $text);
         $this->assertStringContainsString('Datacurso support', $text);
         $this->assertStringContainsString('same for every request', $text);
     }
