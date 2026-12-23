@@ -1,13 +1,4 @@
-## [Unreleased]
-
-### Fixed
-
-- FAI-PRIV-001-R1: the privacy declaration tells apart what the services keep and how each part is erased. The usage limit counters and the technical records of the requests are erased and exported by the AI provider (1.10.3 or later) through the Privacy API. The consumption is recorded under the pseudonym in the credit ledger of the Datacurso shop while the license exists; erasing and exporting it is not automatic by default and is requested from Datacurso support. Updated in every language (`provider_test::test_external_location_declares_what_the_service_keeps_and_the_stable_pseudonym`)
-- The list of pending responses shows the post the AI replies to, instead of the first post of the discussion; it falls back to the first post when that one was deleted or is a private reply (`locallib_test::test_get_pending_shows_the_post_being_answered`)
-- FAI-SEC-010: an approval that coincided with the expiry of pending responses, which takes no lock, published the reply and left its row as `expired`, with an error for the approver. A published response is now always recorded as approved (`cleanup_expired_test::test_expiry_during_approval_keeps_published_response_approved`)
-
-
-## [1.1.9] - 2026-12-21
+## [1.1.9] - 2026-12-23
 
 **Compatibility note:** This version is compatible only with **Moodle 4.5**.
 
@@ -19,6 +10,9 @@ Request limit v2, privacy fixes and clearer messages when the AI usage limit is 
 
 ### Fixed
 
+- FAI-PRIV-001-R1: the privacy declaration tells apart what the services keep and how each part is erased. The usage limit counters and the technical records of the requests are erased and exported by the AI provider (1.10.3 or later) through the Privacy API. The consumption is recorded under the pseudonym in the credit ledger of the Datacurso shop while the license exists; erasing and exporting it is not automatic by default and is requested from Datacurso support. Updated in every language (`provider_test::test_external_location_declares_what_the_service_keeps_and_the_stable_pseudonym`)
+- The list of pending responses shows the post the AI replies to, instead of the first post of the discussion; it falls back to the first post when that one was deleted or is a private reply (`locallib_test::test_get_pending_shows_the_post_being_answered`)
+- FAI-SEC-010: an approval that coincided with the expiry of pending responses, which takes no lock, published the reply and left its row as `expired`, with an error for the approver. A published response is now always recorded as approved (`cleanup_expired_test::test_expiry_during_approval_keeps_published_response_approved`)
 - FAI-PRIV-001-R1: names are hidden part by part. Each word of a compound name (`de la Cruz Pérez`, `García Márquez`, `Pérez-Cruz`, `María José`) is hidden on its own, accents are ignored in both directions (`Marquez` / `Márquez`) and particles (`de`, `la`, `van`) stay as ordinary words (`payload_pseudonymizer_test::test_compound_surnames_are_hidden_part_by_part`)
 - The grading request carried only one post of the student per discussion (the query keyed its rows by discussion id); every post of the student now travels, in order (`payload_contract_test::test_grade_payload_carries_every_post_of_the_student_in_a_discussion`)
 - Privacy declaration and `_docs/privacy.md` said the provider sends the user's timezone with forum requests; it does not on these routes. Corrected in every language (`provider_test::test_external_location_declares_pseudonymised_third_party_authors`)
@@ -35,7 +29,7 @@ Request limit v2, privacy fixes and clearer messages when the AI usage limit is 
 
 ### Privacy
 
-- FAI-PRIV-001-R1: the privacy declaration now says what the AI service keeps and why the pseudonym is stable. The forum routes of the service process each request in memory and store no content (no database, cache, queue or file), so there is no remote copy of the posts to erase; the service only records the consumption of each request under the pseudonym of the requesting user, in the token manager, which has no route to erase it, so the declaration says it is erased through Datacurso support quoting the pseudonym. The pseudonym stays the same for every request of a user on the site on purpose, because the usage limit is counted per person; it is not correlatable across sites (a secret per site). New field `service_retention` of the external location, in every language pack (`tests/privacy/provider_test.php`, `test_external_location_declares_what_the_service_keeps_and_the_stable_pseudonym`)
+- FAI-PRIV-001-R1: the privacy declaration now says what the AI service keeps and why the pseudonym is stable. The forum routes of the service process each request in memory and store no content (no database, cache, queue or file), so there is no remote copy of the posts to erase; the service only records the consumption of each request under the pseudonym of the requesting user; the entry about the credit ledger, under Fixed, says how each record is erased. The pseudonym stays the same for every request of a user on the site on purpose, because the usage limit is counted per person; it is not correlatable across sites (a secret per site). New field `service_retention` of the external location, in every language pack (`tests/privacy/provider_test.php`, `test_external_location_declares_what_the_service_keeps_and_the_stable_pseudonym`)
 
 ### Documentation
 
