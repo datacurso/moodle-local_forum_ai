@@ -39,7 +39,7 @@ $string['allowedroles_help'] = 'Selecione quais funções de usuário a IA pode 
 $string['alreadysubmitted'] = 'Esta solicitação já foi aprovada, rejeitada ou não existe.';
 $string['approve'] = 'Aprovar';
 $string['autogradegrader'] = 'Usuário avaliador para aprovações automáticas';
-$string['autogradegrader_help'] = 'Selecione o usuário que será registrado como avaliador quando o feedback da IA for aprovado automaticamente. Apenas usuários com permissão para avaliar neste curso são listados.';
+$string['autogradegrader_help'] = 'Selecione o usuário em nome de quem a resposta da IA é publicada, e que é registrado como avaliador, quando ela é aprovada automaticamente. A lista mostra os usuários inscritos neste curso que podem avaliar postagens ou dar nota a este fórum, além do avaliador já salvo aqui caso não esteja mais inscrito.';
 $string['backtocourse'] = 'Voltar ao curso';
 $string['backtodiscussion'] = 'Voltar à discussão';
 $string['backup:includeai'] = 'Incluir dados do fórum de IA nos backups';
@@ -65,6 +65,7 @@ $string['enabled'] = 'Ativar IA';
 $string['enablediainitconversation'] = 'Ativar resposta de IA ao tópico de discussão';
 $string['enablediainitconversation_help'] = 'Ativar esta opção permitirá que a IA responda à mensagem inicial que inicia a discussão. Também é recomendável selecionar o papel de Professor no campo a seguir. Se o fórum for avaliável e esta opção estiver desativada, a IA não avaliará a mensagem inicial de cada discussão.';
 $string['enablediainitconversation_warning'] = 'Este fórum é avaliável, mas a resposta da IA ao tópico de discussão está desativada: a IA não avaliará a mensagem inicial de cada discussão.';
+$string['error_ai_request_limit'] = 'Você atingiu o limite de solicitações de IA ou tem outra solicitação em andamento. Tente novamente mais tarde.';
 $string['error_aidisabled'] = 'Os recursos de IA estão desativados no momento pelo administrador do site.';
 $string['error_airequest'] = 'Não foi possível carregar a resposta de IA. Tente novamente mais tarde ou entre em contato com o administrador.';
 $string['error_allowedrolesrequired'] = 'Selecione pelo menos uma função à qual a IA pode responder.';
@@ -105,6 +106,11 @@ $string['no_posts'] = 'Nenhuma postagem encontrada nesta discussão.';
 $string['nohistory'] = 'Nenhum histórico de respostas de IA aprovadas, rejeitadas ou expiradas.';
 $string['noresponses'] = 'Nenhuma resposta pendente de aprovação.';
 $string['notification_course_label'] = 'Curso';
+$string['notification_delayed_fullmessage'] = 'Olá {$a->firstname},
+
+A resposta de IA para a discussão "{$a->discussion}" do fórum "{$a->forum}" do curso "{$a->course}" não pôde ser gerada agora porque o limite de solicitações de IA foi atingido. Ela não foi perdida: será gerada automaticamente depois de {$a->when}. Outras respostas também podem atrasar até lá.';
+$string['notification_delayed_smallmessage'] = 'Resposta de IA atrasada até {$a->when} em "{$a->discussion}"';
+$string['notification_delayed_subject'] = 'Resposta de IA atrasada pelo limite de solicitações';
 $string['notification_fullmessage'] = 'Olá {$a->firstname},
 
 Uma resposta gerada por IA foi criada para a discussão "{$a->discussion}" no fórum "{$a->forum}" (Curso: {$a->course}).
@@ -136,11 +142,12 @@ $string['preview'] = 'Mensagem de IA';
 $string['privacy:metadata:datacurso_ai'] = 'O conteúdo das postagens do fórum é enviado ao serviço externo de IA da Datacurso para gerar respostas e avaliações.';
 $string['privacy:metadata:datacurso_ai:author_name'] = 'Nome do autor da postagem, enviado apenas como o rótulo pseudonimizado [STUDENT_NAME] e restaurado na resposta da IA antes de ser armazenado.';
 $string['privacy:metadata:datacurso_ai:course_activity'] = 'Nomes do curso, do fórum e da discussão que contextualizam a solicitação à IA.';
-$string['privacy:metadata:datacurso_ai:evaluated_userid'] = 'Em uma solicitação de avaliação por IA, um pseudônimo do estudante cuja participação no fórum é avaliada (nunca seu ID de usuário do Moodle), com o texto de suas postagens e os títulos de suas discussões (seu nome substituído por [STUDENT_NAME] e os e-mails mascarados como [EMAIL]). Nenhum ID de fórum, discussão ou postagem é enviado.';
+$string['privacy:metadata:datacurso_ai:evaluated_participation'] = 'Em uma solicitação de avaliação por IA, o texto das postagens e os títulos das discussões do estudante cuja participação no fórum é avaliada (seu nome substituído por [STUDENT_NAME] e os e-mails mascarados como [EMAIL]). Nenhum ID de usuário ou pseudônimo do estudante e nenhum ID de fórum, discussão ou postagem é enviado.';
 $string['privacy:metadata:datacurso_ai:grading_configuration'] = 'Em uma solicitação de avaliação por IA, a configuração de avaliação do fórum inteiro: a nota máxima ou escala e a definição da rubrica ou do guia de avaliação.';
 $string['privacy:metadata:datacurso_ai:post_content'] = 'Texto da postagem do fórum e título da discussão enviados ao serviço de IA. Os nomes do autor e dos participantes do tópico são substituídos por seus rótulos e os e-mails são mascarados como [EMAIL].';
-$string['privacy:metadata:datacurso_ai:provider_fields'] = 'O plugin do provedor de IA (aiprovider_datacurso) adiciona a cada solicitação o identificador do site, a URL do site e o pseudônimo, o fuso horário e o idioma do usuário em cujo nome ela é feita; consulte a declaração de privacidade desse plugin.';
+$string['privacy:metadata:datacurso_ai:provider_fields'] = 'O plugin do provedor de IA (aiprovider_datacurso) adiciona a cada solicitação o identificador do site, a URL do site e o pseudônimo e o idioma do usuário em cujo nome ela é feita; nessas solicitações do fórum ele não envia o fuso horário; consulte a declaração de privacidade desse plugin.';
 $string['privacy:metadata:datacurso_ai:requester'] = 'Uma solicitação de avaliação por IA é feita em nome do professor que a solicita, e o provedor de IA a atribui a esse professor.';
+$string['privacy:metadata:datacurso_ai:service_retention'] = 'O serviço de IA da Datacurso processa cada solicitação em memória e não guarda as publicações do fórum, então não há nada deles para apagar lá. Os serviços guardam os contadores do limite de uso e os registros técnicos de cada solicitação com o pseudônimo do usuário que a faz; o provedor de IA da Datacurso (versão 2.5.1 ou posterior) os apaga e exporta pela API de privacidade. Um contador de limite ainda aberto é mantido até o fim da sua janela, salvo se a conta for excluída. O consumo de cada solicitação é registrado, com o mesmo pseudônimo, no livro de créditos da loja da Datacurso para a cobrança, e é mantido enquanto a licença existir. A exclusão e a exportação desse livro não são automáticas por padrão: são solicitadas ao suporte da Datacurso, informando o pseudônimo. O pseudônimo é o mesmo em todas as solicitações de um usuário deste site de propósito, porque o limite de uso é contado por pessoa.';
 $string['privacy:metadata:datacurso_ai:thread_authors'] = 'Autores das postagens anteriores da discussão, que são terceiros (colegas e professores), enviados apenas como rótulos pseudonimizados como [PARTICIPANT_1], estáveis dentro de uma mesma solicitação.';
 $string['privacy:metadata:datacurso_ai:thread_history'] = 'Texto das postagens anteriores da discussão, escritas por terceiros, enviado como contexto da conversa com os nomes dos participantes substituídos e os e-mails mascarados.';
 $string['privacy:metadata:datacurso_ai:userid'] = 'Um pseudônimo do usuário em cujo nome a solicitação à IA é feita: um token próprio do site, derivado com um segredo que nunca sai do site, nunca o ID de usuário do Moodle.';

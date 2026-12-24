@@ -18,6 +18,7 @@ namespace local_forum_ai;
 
 use aiprovider_datacurso\httpclient\ai_services_api;
 use local_forum_ai\local\outbound_payload;
+use local_forum_ai\local\too_many_requests;
 
 /**
  * Class for AI service communication.
@@ -73,7 +74,8 @@ class ai_service {
         // FAI-PRIV-001-R1: only allowlisted fields leave the site, without Moodle ids and with
         // the shared user pseudonym. Texts keep their accents: the client sends UTF-8 JSON.
         $client = self::get_client();
-        $response = $client->request('POST', '/forum/chat/v2', outbound_payload::for_chat($payload));
+        $body = outbound_payload::for_chat($payload);
+        $response = too_many_requests::explain(fn() => $client->request('POST', '/forum/chat/v2', $body));
 
         return self::format_chat_response($response);
     }
@@ -110,7 +112,8 @@ class ai_service {
         // the shared user pseudonym. Rubric and guide criteria travel verbatim, so the AI
         // echoes them exactly as the form shows them.
         $client = self::get_client();
-        $response = $client->request('POST', '/forum/grade', outbound_payload::for_grade($payload));
+        $body = outbound_payload::for_grade($payload);
+        $response = too_many_requests::explain(fn() => $client->request('POST', '/forum/grade', $body));
 
         if (is_array($response)) {
             return $response;

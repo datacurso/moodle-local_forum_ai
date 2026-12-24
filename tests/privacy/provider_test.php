@@ -82,7 +82,7 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         }
 
         $expected = [
-            'author_name', 'thread_authors', 'post_content', 'grading_configuration', 'evaluated_userid',
+            'author_name', 'thread_authors', 'post_content', 'grading_configuration', 'evaluated_participation',
             'requester', 'provider_fields',
         ];
         foreach ($expected as $key) {
@@ -95,6 +95,40 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         $this->assertStringContainsString('[PARTICIPANT_1]', $string('thread_authors'));
         $this->assertStringContainsString('[EMAIL]', $string('post_content'));
         $this->assertStringContainsString('aiprovider_datacurso', $string('provider_fields'));
+        // The provider sends no timezone on the forum routes, so the declaration must not claim it.
+        $this->assertStringContainsString('does not send the timezone', $string('provider_fields'));
+    }
+
+    /**
+     * FAI-PRIV-001-R1: the declaration says what the AI service keeps, how to erase it and why the pseudonym is stable.
+     *
+     * The service processes the forum requests in memory and stores no content; it only records the consumption
+     * of each request under the pseudonym, and it has no route to erase that record.
+     *
+     * @covers ::get_metadata
+     */
+    public function test_external_location_declares_what_the_service_keeps_and_the_stable_pseudonym(): void {
+        $collection = new collection('local_forum_ai');
+        provider::get_metadata($collection);
+
+        $fields = [];
+        foreach ($collection->get_collection() as $item) {
+            if ($item instanceof external_location && $item->get_name() === 'datacurso_ai') {
+                $fields = $item->get_privacy_fields();
+            }
+        }
+
+        $this->assertArrayHasKey('service_retention', $fields);
+        $text = get_string_manager()->get_string($fields['service_retention'], 'local_forum_ai', null, 'en');
+        $this->assertStringContainsString('does not store', $text);
+        $this->assertStringNotContainsString('no route to erase', $text);
+        $this->assertStringContainsString('erases and exports them through the Privacy API', $text);
+        // The consumption is in the shop, which is not erased automatically by default.
+        $this->assertStringContainsString('credit ledger of the Datacurso shop', $text);
+        $this->assertStringContainsString('not automatic by default', $text);
+        $this->assertStringNotContainsString('removes the pseudonym', $text);
+        $this->assertStringContainsString('Datacurso support', $text);
+        $this->assertStringContainsString('same for every request', $text);
     }
 
     /**

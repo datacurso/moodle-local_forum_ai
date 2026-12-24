@@ -39,7 +39,7 @@ $string['allowedroles_help'] = 'Sélectionnez les rôles d’utilisateurs auxque
 $string['alreadysubmitted'] = 'Cette demande a déjà été approuvée, rejetée ou n’existe pas.';
 $string['approve'] = 'Approuver';
 $string['autogradegrader'] = 'Utilisateur évaluateur pour les validations automatiques';
-$string['autogradegrader_help'] = 'Sélectionne l’utilisateur qui sera enregistré comme évaluateur lorsque le retour de l’IA est approuvé automatiquement. Seuls les utilisateurs disposant des permissions d’évaluation dans ce cours sont listés.';
+$string['autogradegrader_help'] = 'Sélectionne l’utilisateur au nom duquel la réponse de l’IA est publiée, et qui est enregistré comme évaluateur, lorsqu’elle est approuvée automatiquement. La liste affiche les utilisateurs inscrits à ce cours qui peuvent évaluer les messages ou noter ce forum, ainsi que l’évaluateur déjà enregistré ici s’il n’est plus inscrit.';
 $string['backtocourse'] = 'Retour au cours';
 $string['backtodiscussion'] = 'Retour à la discussion';
 $string['backup:includeai'] = 'Inclure les données du forum IA dans les sauvegardes';
@@ -65,6 +65,7 @@ $string['enabled'] = 'Activer l’IA';
 $string['enablediainitconversation'] = 'Activer la réponse de l’IA au sujet de discussion';
 $string['enablediainitconversation_help'] = 'En activant cette option, l’IA pourra répondre au message initial qui lance la discussion. Il est également recommandé de sélectionner le rôle Enseignant dans le champ suivant. Si le forum est noté et que cette option est désactivée, l’IA ne note pas le message initial de chaque discussion.';
 $string['enablediainitconversation_warning'] = 'Ce forum est noté, mais la réponse de l’IA au sujet de discussion est désactivée : l’IA ne notera pas le message initial de chaque discussion.';
+$string['error_ai_request_limit'] = 'Vous avez atteint la limite de requêtes d’IA, ou une autre de vos requêtes est encore en cours. Veuillez réessayer plus tard.';
 $string['error_aidisabled'] = 'Les fonctionnalités d\'IA sont actuellement désactivées par l\'administrateur du site.';
 $string['error_airequest'] = 'La réponse de l\'IA n\'a pas pu être chargée. Veuillez réessayer plus tard ou contacter votre administrateur.';
 $string['error_allowedrolesrequired'] = 'Sélectionnez au moins un rôle auquel l\'IA peut répondre.';
@@ -105,6 +106,11 @@ $string['no_posts'] = 'Aucun message trouvé dans cette discussion.';
 $string['nohistory'] = 'Aucun historique de réponses IA approuvées, rejetées ou expirées.';
 $string['noresponses'] = 'Aucune réponse en attente d’approbation.';
 $string['notification_course_label'] = 'Cours';
+$string['notification_delayed_fullmessage'] = 'Bonjour {$a->firstname},
+
+La réponse IA pour la discussion "{$a->discussion}" du forum "{$a->forum}" du cours "{$a->course}" n\'a pas pu être générée maintenant car la limite de requêtes IA a été atteinte. Elle n\'est pas perdue : elle sera générée automatiquement après {$a->when}. D\'autres réponses peuvent aussi être retardées jusque-là.';
+$string['notification_delayed_smallmessage'] = 'Réponse IA retardée jusqu\'à {$a->when} dans "{$a->discussion}"';
+$string['notification_delayed_subject'] = 'Réponse IA retardée par la limite de requêtes';
 $string['notification_fullmessage'] = 'Bonjour {$a->firstname},
 
 Une réponse générée par IA a été créée pour la discussion "{$a->discussion}" dans le forum "{$a->forum}" (Cours : {$a->course}).
@@ -136,11 +142,12 @@ $string['preview'] = 'Message IA';
 $string['privacy:metadata:datacurso_ai'] = 'Le contenu des messages du forum est envoyé au service d’IA externe de Datacurso pour générer des réponses et des évaluations.';
 $string['privacy:metadata:datacurso_ai:author_name'] = 'Nom de l’auteur du message, envoyé uniquement sous l’étiquette pseudonymisée [STUDENT_NAME] et rétabli dans la réponse de l’IA avant son enregistrement.';
 $string['privacy:metadata:datacurso_ai:course_activity'] = 'Noms du cours, du forum et de la discussion qui contextualisent la requête à l’IA.';
-$string['privacy:metadata:datacurso_ai:evaluated_userid'] = 'Dans une requête d’évaluation par l’IA, un pseudonyme de l’étudiant dont la participation au forum est évaluée (jamais son ID utilisateur Moodle), avec le texte de ses messages et les titres de ses discussions (son nom remplacé par [STUDENT_NAME] et les adresses de courriel masquées en [EMAIL]). Aucun ID de forum, de discussion ou de message n’est envoyé.';
+$string['privacy:metadata:datacurso_ai:evaluated_participation'] = 'Dans une requête d’évaluation par l’IA, le texte des messages et les titres des discussions de l’étudiant dont la participation au forum est évaluée (son nom remplacé par [STUDENT_NAME] et les adresses de courriel masquées en [EMAIL]). Aucun ID utilisateur ni pseudonyme de l’étudiant, ni aucun ID de forum, de discussion ou de message n’est envoyé.';
 $string['privacy:metadata:datacurso_ai:grading_configuration'] = 'Dans une requête d’évaluation par l’IA, le réglage d’évaluation de l’ensemble du forum : la note maximale ou le barème et la définition de la grille d’évaluation ou du guide d’évaluation.';
 $string['privacy:metadata:datacurso_ai:post_content'] = 'Texte du message du forum et titre de la discussion envoyés au service d’IA. Les noms de l’auteur et des participants du fil sont remplacés par leurs étiquettes et les adresses de courriel sont masquées en [EMAIL].';
-$string['privacy:metadata:datacurso_ai:provider_fields'] = 'Le plugin du fournisseur d’IA (aiprovider_datacurso) ajoute à chaque requête l’identifiant du site, l’URL du site ainsi que le pseudonyme, le fuseau horaire et la langue de l’utilisateur au nom duquel elle est effectuée ; voir la déclaration de confidentialité de ce plugin.';
+$string['privacy:metadata:datacurso_ai:provider_fields'] = 'Le plugin du fournisseur d’IA (aiprovider_datacurso) ajoute à chaque requête l’identifiant du site, l’URL du site ainsi que le pseudonyme et la langue de l’utilisateur au nom duquel elle est effectuée ; il n’envoie pas le fuseau horaire dans ces requêtes de forum ; voir la déclaration de confidentialité de ce plugin.';
 $string['privacy:metadata:datacurso_ai:requester'] = 'Une requête d’évaluation par l’IA est effectuée au nom de l’enseignant qui la demande, et le fournisseur d’IA l’attribue à cet enseignant.';
+$string['privacy:metadata:datacurso_ai:service_retention'] = 'Le service d’IA de Datacurso traite chaque requête en mémoire et ne conserve pas les messages du forum, il n’y a donc rien à y effacer. Les services conservent les compteurs de la limite d’utilisation et les enregistrements techniques de chaque requête sous le pseudonyme de l’utilisateur qui la fait ; le fournisseur d’IA de Datacurso (version 2.5.1 ou ultérieure) les efface et les exporte via l’API de confidentialité. Un compteur de limite encore ouvert est conservé jusqu’à la fin de sa fenêtre, sauf si le compte est supprimé. La consommation de chaque requête est enregistrée, sous le même pseudonyme, dans le registre de crédits de la boutique Datacurso pour la facturation, et y est conservée tant que la licence existe. L’effacement et l’exportation de ce registre ne sont pas automatiques par défaut : ils sont à demander au support de Datacurso en indiquant le pseudonyme. Le pseudonyme est le même pour toutes les requêtes d’un utilisateur de ce site, volontairement, car la limite d’utilisation est comptée par personne.';
 $string['privacy:metadata:datacurso_ai:thread_authors'] = 'Auteurs des messages précédents de la discussion, qui sont des tiers (camarades et enseignants), envoyés uniquement sous des étiquettes pseudonymisées comme [PARTICIPANT_1], stables au sein d’une même requête.';
 $string['privacy:metadata:datacurso_ai:thread_history'] = 'Texte des messages précédents de la discussion, rédigés par des tiers, envoyé comme contexte de conversation avec les noms des participants remplacés et les adresses de courriel masquées.';
 $string['privacy:metadata:datacurso_ai:userid'] = 'Un pseudonyme de l’utilisateur au nom duquel la requête à l’IA est effectuée : un jeton propre au site, dérivé d’un secret qui ne quitte jamais le site, jamais l’ID utilisateur Moodle.';

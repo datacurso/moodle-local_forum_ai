@@ -45,6 +45,16 @@ final class restore_local_forum_ai_plugin_test_double extends \restore_local_for
     }
 
     /**
+     * Seed the restore step that receives the log messages of the restore.
+     *
+     * @param \base_step $step Restore step, usually a PHPUnit mock.
+     * @return void
+     */
+    public function seed_step(\base_step $step): void {
+        $this->step = $step;
+    }
+
+    /**
      * Seed the temporary config rows used by the restore test double.
      *
      * @param array $configs Config rows captured from backup.
