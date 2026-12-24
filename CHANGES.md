@@ -6,8 +6,9 @@ Brings release 1.1.9 of the Moodle 4.5 branch to Moodle Workplace and keeps the 
 
 ### Changed
 
-- The AI provider of Moodle Workplace (up to 1.10.1-wp) does not know the refusals of the request limit nor signs the requests, so a request over the limit is told with a message of this plugin (`error_ai_request_limit`, in every language) instead of "HTTP error 429", without the time to try again. The automatic replies wait 15 minutes and are tried again, and the teachers are told (`\local_forum_ai\local\too_many_requests`; `request_limit_test`)
-- The usage counters and the technical records of the AI service are not erased automatically on Workplace yet: that needs an AI provider with the erasure of the services (1.10.3 of Moodle 4.5)
+- Requires `aiprovider_datacurso` 2026121802 (1.10.3-wp), the first Workplace release that signs the requests, words the refusals of the request limit and erases what the services keep
+- A request over the limit is told in the words of the provider, with the time to try again, and an automatic reply waits until that time. An answer the provider does not recognise is still told with a message of this plugin (`error_ai_request_limit`, in every language) instead of "HTTP error 429"; the automatic replies then wait 15 minutes and are tried again, and the teachers are told (`\local_forum_ai\local\too_many_requests`; `request_limit_test`)
+- The usage counters and the technical records of the AI service are erased and exported by the AI provider, with the licence of the tenant of the user
 
 ## [1.1.9] - 2026-12-23
 
