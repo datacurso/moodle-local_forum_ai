@@ -826,6 +826,7 @@ class utils {
         // (third parties) and every e-mail address are hidden in the free text. Rubric and
         // guide texts stay verbatim: the browser maps the result back by them.
         $pseudonymizer = $pseudonymizer ?? new payload_pseudonymizer();
+        $pseudonymizer->set_course((int)$cm->course);
         $pseudonymizer->set_student($userid);
         if (!empty($posts)) {
             [$dinsql, $dinparams] = $DB->get_in_or_equal(array_unique(array_column($posts, 'discussionid')));

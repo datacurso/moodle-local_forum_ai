@@ -146,6 +146,7 @@ class process_ai_post extends ai_service_task {
             // [STUDENT_NAME], other thread authors as [PARTICIPANT_N], names inside the
             // texts are replaced and e-mail addresses masked; the reply is restored below.
             $pseudonymizer = new payload_pseudonymizer();
+            $pseudonymizer->set_course((int)$course->id);
             $authorlabel = $pseudonymizer->set_student((int)$post->userid);
             // Thread context sent inline — no MCP needed. Built first so every author is labelled.
             $threadhistory = utils::build_thread_context(
