@@ -2,12 +2,12 @@
 
 **Compatibility note:** This version is compatible from **Moodle 5.0** to **Moodle 5.3**.
 
-Requires `aiprovider_datacurso` 2.2.2 (2026111100) or later. Brings the changes of 1.1.9 (Moodle 4.5) to Moodle 5.x; what differs is listed under *Changed*.
+Requires `aiprovider_datacurso` 2.5.1 (2026121801) or later, the first one for Moodle 5.x that signs its requests, knows the refusals of the request limit and erases the data the services keep. Brings the changes of 1.1.9 (Moodle 4.5) to Moodle 5.x; what differs is listed under *Changed*.
 
 ### Changed
 
-- FAI-PRIV-001-R1: the privacy declaration says what the services keep. The forum routes process each request in memory and store no content; the usage limit counters, the technical records and the credit ledger of the shop are kept under the pseudonym, and erasing or exporting them is requested from Datacurso support, because the provider of Moodle 5.x does not do it yet. The pseudonym stays the same on purpose, because the limit is counted per person (`provider_test::test_external_location_declares_what_the_service_keeps_and_the_stable_pseudonym`)
-- The refusals of the request limit are explained with the providers of Moodle 5.x that raise them as a plain HTTP error (up to 2.5.0): "Review with AI" shows "You have reached the limit of AI requests, or another request of yours is still running" instead of "HTTP error 429". New string `error_ai_request_limit`, in every language (`request_limit_test::test_grading_refused_with_a_plain_429_tells_it_is_the_limit`). An automatic reply refused that way is put back instead of failing, and each new wait is longer (`test_plain_429_is_put_back_and_the_teacher_is_told`, `test_waits_of_a_plain_429_grow`)
+- FAI-PRIV-001-R1: the privacy declaration tells apart what the services keep and how each part is erased, as in 1.1.9: the usage limit counters and the technical records are erased and exported by the AI provider (2.5.1 or later) through the Privacy API; the credit ledger of the Datacurso shop is requested from Datacurso support (`provider_test::test_external_location_declares_what_the_service_keeps_and_the_stable_pseudonym`)
+- A request over the limit that the service answers with a plain HTTP 429, without a reason the AI provider knows, is explained too: "Review with AI" shows "You have reached the limit of AI requests, or another request of yours is still running" instead of "HTTP error 429". New string `error_ai_request_limit`, in every language (`request_limit_test::test_grading_refused_with_a_plain_429_tells_it_is_the_limit`). An automatic reply refused that way is put back instead of failing, and each new wait is longer (`test_plain_429_is_put_back_and_the_teacher_is_told`, `test_waits_of_a_plain_429_grow`)
 
 ### Security
 
