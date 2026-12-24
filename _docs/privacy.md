@@ -75,7 +75,10 @@ without the secret and cannot be correlated across sites.
 
 **Names in texts.** `\local_forum_ai\local\payload_pseudonymizer` replaces the evaluated student
 with `[STUDENT_NAME]`, every other author with `[PARTICIPANT_N]` and every e-mail address with
-`[EMAIL]`, and restores the names in the AI output before it is stored or shown.
+`[EMAIL]`, and restores the names in the AI output before it is stored or shown. The names of the
+other people enrolled in the course, who may be mentioned without having written, are replaced with
+the next `[PARTICIPANT_N]`. Names of people who are not enrolled, nicknames that are not in the
+profile and a single name written in lowercase cannot be recognised and are sent as written.
 
 ## Verification
 

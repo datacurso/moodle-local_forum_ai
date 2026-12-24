@@ -1,4 +1,4 @@
-## [1.1.10] - 2026-12-23
+## [1.1.10] - 2026-12-24
 
 **Compatibility note:** This version is compatible from **Moodle 5.0** to **Moodle 5.3**.
 
@@ -11,6 +11,7 @@ Requires `aiprovider_datacurso` 2.5.1 (2026121801) or later, the first one for M
 
 ### Security
 
+- FAI-PRIV-001-R1: the names of everyone enrolled in the course are hidden in the posts sent to the AI service. Until now only the evaluated student and the authors of the thread were, so a classmate mentioned by someone else but who had not written in the thread was sent by name. Each one travels as the next `[PARTICIPANT_N]` and is restored in the reply; a single name is only taken as such when it starts with a capital letter, because many are also ordinary words (`payload_pseudonymizer_test::test_people_of_the_course_named_in_a_text_are_hidden`, `payload_contract_test::test_a_classmate_who_has_not_written_is_not_named`)
 - FAI-PRIV-001-R1: the grading request no longer sends `forum_participations[].userid`, so the evaluated student travels without any identifier, not even the site-scoped pseudonym. Each request grades a single participation and the reply is not keyed by user, and the AI service neither requires nor reads that field; the only user pseudonym left in a grading request is the top-level `userid` the provider adds for the requesting teacher (consumption and rate limiting). The privacy metadata field `evaluated_userid` becomes `evaluated_participation` in every language and `_docs/privacy.md` is updated (`outbound_payload_test::test_for_grade_keeps_content_and_drops_identifiers`, `outbound_request_body_test::test_grade_request_body_carries_content_and_no_real_identifier`, `payload_contract_test::test_grade_payload_uses_whole_forum_scale_not_post_scale`, `privacy_provider_test::test_metadata_declares_pseudonymised_identifiers_for_the_ai_service`)
 
 ### Fixed
