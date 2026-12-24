@@ -391,15 +391,38 @@ final class settings_and_defaults_test extends \advanced_testcase {
     }
 
     /**
-     * MDL-INT-033 (step 2): the transition from versions before 1.0.6 with
-     * "Habilitar IA" disabled.
+     * MDL-INT-033 (step 2): upgrading from a version before 1.0.6 (the 2026050702 step) with
+     * "Enable AI" switched off keeps it off, so the AI stays disabled across the site.
      */
     public function test_pre_106_transition_keeps_ai_disabled(): void {
-        $this->markTestSkipped(
-            'MDL-INT-033 NOTA [Pendiente:skip]: la transicion desde versiones anteriores a la ' .
-            '1.0.6 reactiva "Habilitar IA" aunque estuviera desactivado; afecta solo esa ' .
-            'transicion — documentar en notas de version.'
-        );
+        $this->require_provider();
+        $this->resetAfterTest();
+
+        set_config('default_enabled', 0, 'local_forum_ai');
+        set_config('version', 2026050701, 'local_forum_ai');
+        xmldb_local_forum_ai_upgrade(2026050701);
+
+        // On Moodle Workplace the upgrade moves the site values to the default tenant, where they keep applying.
+        $tenantid = class_exists('\tool_tenant\tenancy') ? \tool_tenant\tenancy::get_default_tenant_id() : 0;
+        $this->assertSame('0', (string) \local_forum_ai\local\tenant_config::get('default_enabled', $tenantid));
+        $this->assertFalse(utils::is_global_ai_enabled($tenantid));
+    }
+
+    /**
+     * MDL-INT-033 (step 2): the same transition still seeds "Enable AI" on a site that never stored it.
+     */
+    public function test_pre_106_transition_seeds_ai_enabled_when_unset(): void {
+        $this->require_provider();
+        $this->resetAfterTest();
+
+        unset_config('default_enabled', 'local_forum_ai');
+        set_config('version', 2026050701, 'local_forum_ai');
+        xmldb_local_forum_ai_upgrade(2026050701);
+
+        // On Moodle Workplace the upgrade moves the site values to the default tenant, where they keep applying.
+        $tenantid = class_exists('\tool_tenant\tenancy') ? \tool_tenant\tenancy::get_default_tenant_id() : 0;
+        $this->assertSame('1', (string) \local_forum_ai\local\tenant_config::get('default_enabled', $tenantid));
+        $this->assertTrue(utils::is_global_ai_enabled($tenantid));
     }
 
     /**

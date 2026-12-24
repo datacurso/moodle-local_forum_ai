@@ -143,12 +143,19 @@ class approval {
                 $approvedat = ', approved_at = :approvedat';
                 $params['approvedat'] = $now;
             }
+            // Expiry takes no lock and may land while the post is being published: a
+            // response that is now public is recorded as approved, not as expired.
+            $from = 'status = :pending';
+            if ($publish !== null) {
+                $from = "(status = :pending OR status = :expired)";
+                $params['expired'] = 'expired';
+            }
             // Record who managed the response without touching creator_userid:
             // the originating student's identity must survive for traceability.
             $DB->execute(
                 "UPDATE {local_forum_ai_pending}
                     SET status = :to, action_userid = :actorid, timemodified = :now{$approvedat}
-                  WHERE id = :id AND status = :pending",
+                  WHERE id = :id AND {$from}",
                 $params
             );
 
@@ -473,6 +480,75 @@ class approval {
             return true;
         } catch (\Exception $e) {
             debugging('Error sending Moodle notification: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            return false;
+        }
+    }
+
+    /**
+     * Tells the teachers who review the replies of a discussion that the AI reply is delayed by the request limit.
+     *
+     * The reply is not lost: the task runs again when the limit window ends. The existing approval notification
+     * provider is reused, because a new provider is only registered by a plugin upgrade.
+     *
+     * @param object $discussion The discussion object.
+     * @param object $forum The forum object.
+     * @param int $resetat Moment the reply is tried again (unix time).
+     * @return bool True when at least one teacher was notified.
+     */
+    public static function notify_reply_delayed($discussion, $forum, int $resetat): bool {
+        global $DB;
+
+        try {
+            $course = $DB->get_record('course', ['id' => $forum->course], '*', MUST_EXIST);
+            $cm = get_coursemodule_from_instance('forum', $forum->id, $course->id, false, MUST_EXIST);
+            $recipients = self::get_approval_recipients($discussion, $cm, $course);
+            $modulecontext = \context_module::instance($cm->id);
+            $coursecontext = \context_course::instance($course->id);
+            // The notice is plain text, so the names are filtered and stripped of markup but not entity-encoded.
+            $a = [
+                'discussion' => format_string($discussion->name, true, ['context' => $modulecontext, 'escape' => false]),
+                'forum' => format_string($forum->name, true, ['context' => $modulecontext, 'escape' => false]),
+                'course' => format_string($course->fullname, true, ['context' => $coursecontext, 'escape' => false]),
+            ];
+            $url = new \moodle_url('/local/forum_ai/pending.php', ['courseid' => $course->id]);
+
+            foreach ($recipients as $recipient) {
+                // Each notice is written in the language and time zone of its recipient, not of the cron process.
+                $previouslang = force_current_language((string) ($recipient->lang ?? ''));
+                try {
+                    $a['firstname'] = $recipient->firstname;
+                    $a['when'] = userdate(
+                        $resetat,
+                        get_string('strftimedatetime', 'langconfig'),
+                        \core_date::get_user_timezone($recipient)
+                    );
+                    $subject = get_string('notification_delayed_subject', 'local_forum_ai');
+                    $fullmessage = get_string('notification_delayed_fullmessage', 'local_forum_ai', $a);
+                    $smallmessage = get_string('notification_delayed_smallmessage', 'local_forum_ai', $a);
+                    $contexturlname = get_string('pendingresponses', 'local_forum_ai');
+                } finally {
+                    force_current_language($previouslang);
+                }
+
+                $message = new \core\message\message();
+                $message->component = 'local_forum_ai';
+                $message->name = 'ai_approval_request';
+                $message->userfrom = \core_user::get_noreply_user();
+                $message->userto = $recipient;
+                $message->subject = $subject;
+                $message->fullmessage = $fullmessage;
+                $message->fullmessageformat = FORMAT_PLAIN;
+                $message->fullmessagehtml = '';
+                $message->smallmessage = $smallmessage;
+                $message->notification = 1;
+                $message->contexturl = $url;
+                $message->contexturlname = $contexturlname;
+                message_send($message);
+            }
+
+            return !empty($recipients);
+        } catch (\Exception $e) {
+            debugging('Error sending the delayed reply notification: ' . $e->getMessage(), DEBUG_DEVELOPER);
             return false;
         }
     }

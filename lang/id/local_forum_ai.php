@@ -39,7 +39,7 @@ $string['allowedroles_help'] = 'Pilih peran pengguna yang dapat menerima respons
 $string['alreadysubmitted'] = 'Permintaan ini sudah disetujui, ditolak, atau tidak ada.';
 $string['approve'] = 'Setujui';
 $string['autogradegrader'] = 'Pengguna penilai untuk persetujuan otomatis';
-$string['autogradegrader_help'] = 'Pilih pengguna yang akan terdaftar sebagai penilai ketika umpan balik AI disetujui secara otomatis. Hanya pengguna dengan izin untuk menilai di kursus ini yang ditampilkan.';
+$string['autogradegrader_help'] = 'Pilih pengguna yang atas namanya balasan AI dipublikasikan, dan yang terdaftar sebagai penilai, ketika balasan tersebut disetujui secara otomatis. Daftar ini menampilkan pengguna yang terdaftar di kursus ini yang dapat memberi peringkat pada postingan atau menilai forum ini, serta penilai yang sudah tersimpan di sini jika ia tidak lagi terdaftar.';
 $string['backtocourse'] = 'Kembali ke kursus';
 $string['backtodiscussion'] = 'Kembali ke diskusi';
 $string['backup:includeai'] = 'Sertakan data forum AI dalam cadangan';
@@ -66,6 +66,7 @@ $string['enabled'] = 'Aktifkan AI';
 $string['enablediainitconversation'] = 'Aktifkan respons AI terhadap topik diskusi';
 $string['enablediainitconversation_help'] = 'Mengaktifkan opsi ini akan memungkinkan AI merespons pesan awal yang memulai diskusi. Disarankan juga untuk memilih peran Guru pada kolom berikutnya. Jika forum dapat dinilai dan opsi ini dinonaktifkan, AI tidak akan menilai pesan awal setiap diskusi.';
 $string['enablediainitconversation_warning'] = 'Forum ini dapat dinilai, tetapi respons AI terhadap topik diskusi dinonaktifkan: AI tidak akan menilai pesan awal setiap diskusi.';
+$string['error_ai_request_limit'] = 'Anda telah mencapai batas permintaan AI, atau permintaan Anda yang lain masih berjalan. Silakan coba lagi nanti.';
 $string['error_aidisabled'] = 'Fitur AI saat ini dinonaktifkan oleh administrator situs.';
 $string['error_airequest'] = 'Respon AI tidak dapat dimuat. Silakan coba lagi nanti atau hubungi administrator Anda.';
 $string['error_allowedrolesrequired'] = 'Pilih setidaknya satu peran yang dapat dibalas oleh AI.';
@@ -117,6 +118,11 @@ $string['nohistory'] = 'Tidak ada riwayat respon AI yang disetujui, ditolak, ata
 $string['noresponses'] = 'Tidak ada respon yang menunggu persetujuan.';
 $string['notenantselected'] = 'Tidak ada tenant yang dipilih. Gunakan pemilih tenant untuk memilih tenant yang akan dikonfigurasi. Sampai saat itu, nilai yang ditampilkan adalah nilai bawaan plugin dan tidak dapat disimpan.';
 $string['notification_course_label'] = 'Kursus';
+$string['notification_delayed_fullmessage'] = 'Halo {$a->firstname},
+
+Balasan AI untuk diskusi "{$a->discussion}" di forum "{$a->forum}" pada kursus "{$a->course}" belum dapat dibuat karena batas permintaan AI tercapai. Balasan tidak hilang: akan dibuat otomatis setelah {$a->when}. Balasan lain juga dapat tertunda hingga saat itu.';
+$string['notification_delayed_smallmessage'] = 'Balasan AI tertunda hingga {$a->when} di "{$a->discussion}"';
+$string['notification_delayed_subject'] = 'Balasan AI tertunda oleh batas permintaan';
 $string['notification_fullmessage'] = 'Halo {$a->firstname},
 
 Jawaban yang dihasilkan AI telah dibuat untuk diskusi "{$a->discussion}" di forum "{$a->forum}" (Kursus: {$a->course}).
@@ -148,11 +154,12 @@ $string['preview'] = 'Pesan AI';
 $string['privacy:metadata:datacurso_ai'] = 'Konten posting forum dikirim ke layanan AI eksternal Datacurso untuk menghasilkan respon dan penilaian.';
 $string['privacy:metadata:datacurso_ai:author_name'] = 'Nama penulis posting, hanya dikirim sebagai label pseudonim [STUDENT_NAME] dan dikembalikan dalam balasan AI sebelum disimpan.';
 $string['privacy:metadata:datacurso_ai:course_activity'] = 'Nama kursus, forum, dan diskusi yang menjadi konteks permintaan AI.';
-$string['privacy:metadata:datacurso_ai:evaluated_userid'] = 'Dalam permintaan penilaian AI, pseudonim siswa yang partisipasi forumnya dinilai (bukan ID pengguna Moodle-nya), beserta teks posting dan judul diskusinya (namanya diganti dengan [STUDENT_NAME] dan alamat email disamarkan sebagai [EMAIL]). Tidak ada ID forum, diskusi, atau posting yang dikirim.';
+$string['privacy:metadata:datacurso_ai:evaluated_participation'] = 'Dalam permintaan penilaian AI, teks posting dan judul diskusi siswa yang partisipasi forumnya dinilai (namanya diganti dengan [STUDENT_NAME] dan alamat email disamarkan sebagai [EMAIL]). Tidak ada ID pengguna atau pseudonim siswa, maupun ID forum, diskusi, atau posting yang dikirim.';
 $string['privacy:metadata:datacurso_ai:grading_configuration'] = 'Dalam permintaan penilaian AI, pengaturan penilaian seluruh forum: nilai maksimum atau skala dan definisi rubrik atau panduan penilaian.';
 $string['privacy:metadata:datacurso_ai:post_content'] = 'Teks posting forum dan judul diskusi yang dikirim ke layanan AI. Nama penulis dan peserta utas diganti dengan labelnya dan alamat email disamarkan sebagai [EMAIL].';
-$string['privacy:metadata:datacurso_ai:provider_fields'] = 'Plugin penyedia AI (aiprovider_datacurso) menambahkan ke setiap permintaan pengenal situs, URL situs, serta pseudonim, zona waktu, dan bahasa pengguna yang atas namanya permintaan dibuat; lihat pernyataan privasi plugin tersebut.';
+$string['privacy:metadata:datacurso_ai:provider_fields'] = 'Plugin penyedia AI (aiprovider_datacurso) menambahkan ke setiap permintaan pengenal situs, URL situs, serta pseudonim dan bahasa pengguna yang atas namanya permintaan dibuat; zona waktu tidak dikirim pada permintaan forum ini; lihat pernyataan privasi plugin tersebut.';
 $string['privacy:metadata:datacurso_ai:requester'] = 'Permintaan penilaian AI dibuat atas nama pengajar yang memintanya, dan penyedia AI mengaitkannya dengan pengajar tersebut.';
+$string['privacy:metadata:datacurso_ai:service_retention'] = 'Layanan AI Datacurso memproses setiap permintaan di memori dan tidak menyimpan kiriman forum, jadi tidak ada yang perlu dihapus di sana. Layanan menyimpan penghitung batas penggunaan dan catatan teknis setiap permintaan dengan pseudonim pengguna yang membuatnya. Penghapusan dan ekspornya diminta kepada dukungan Datacurso dengan menyebutkan pseudonimnya. Konsumsi setiap permintaan dicatat, dengan pseudonim yang sama, dalam buku kredit toko Datacurso untuk penagihan, dan disimpan selama lisensi masih ada. Penghapusan dan ekspor buku kredit itu secara default tidak otomatis: diminta kepada dukungan Datacurso dengan menyebutkan pseudonimnya. Pseudonim sengaja sama untuk setiap permintaan seorang pengguna di situs ini, karena batas penggunaan dihitung per orang.';
 $string['privacy:metadata:datacurso_ai:thread_authors'] = 'Penulis posting sebelumnya dalam diskusi, yang merupakan pihak ketiga (teman sekelas dan pengajar), hanya dikirim sebagai label pseudonim seperti [PARTICIPANT_1] yang tetap sama dalam satu permintaan.';
 $string['privacy:metadata:datacurso_ai:thread_history'] = 'Teks posting sebelumnya dalam diskusi, yang ditulis oleh pihak ketiga, dikirim sebagai konteks percakapan dengan nama peserta diganti dan alamat email disamarkan.';
 $string['privacy:metadata:datacurso_ai:userid'] = 'Pseudonim pengguna yang atas namanya permintaan AI dibuat: token khusus situs yang diturunkan dengan rahasia yang tidak pernah keluar dari situs, bukan ID pengguna Moodle.';

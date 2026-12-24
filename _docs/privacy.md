@@ -26,7 +26,8 @@ Every payload goes through `\local_forum_ai\local\outbound_payload` inside
 2. drops every Moodle id of a forum, discussion or post. The service schema still requires an
    `id` per thread entry and a `forum_id` per participation, so those carry references that only
    mean something inside the request: the entry position (1, 2, 3...) and `"1"`;
-3. replaces every user id with the suite's shared site-scoped pseudonym.
+3. replaces every user id with the suite's shared site-scoped pseudonym, and sends none at all
+   for the evaluated student of a grading request (see below).
 
 ### `/forum/chat/v2`
 
@@ -45,16 +46,22 @@ Every payload goes through `\local_forum_ai\local\outbound_payload` inside
 
 | Field | Content | Justification |
 | --- | --- | --- |
-| `forum_participations[].userid` | Pseudonym of the evaluated student | Lets the service tell participations apart |
 | `participation.forum_id` | Always `"1"` | Required by the service schema; request-local |
 | `participation.forum`, `scale`, `rubric`, `assessment_guide` | Forum name and grading method | Grade with the forum's own method |
 | `participation.discussions[]` | `discussion` (name) and `answer` (text), names replaced, e-mails masked | Object of the grade |
 
+The evaluated student travels **without any identifier**, not even a pseudonym: each request
+grades a single participation and the reply is not keyed by user, so the service has nothing to
+tell apart. The only user pseudonym in a grading request is the top-level `userid` the provider
+adds for the teacher who asks for the review (per-user consumption and rate limiting).
+
 ### Added by the provider
 
-`aiprovider_datacurso` adds `site_id` (random site UUID), `site_url`, `timezone`, `lang`
+`aiprovider_datacurso` adds `site_id` (random site UUID), `site_url`, `lang`
 and, when the payload has none, the pseudonym of the current user as `userid`. These are
-declared in the provider's own privacy metadata (AIP-PRIV-001-R1).
+declared in the provider's own privacy metadata (AIP-PRIV-001-R1). The user's timezone is
+not sent on the forum routes (`/forum/chat/v2`, `/forum/grade`): the provider sends it only on
+routes that use it.
 
 ## Pseudonyms
 
