@@ -325,6 +325,48 @@ final class payload_contract_test extends \advanced_testcase {
     }
 
     /**
+     * FAI-PRIV-001-R1: a classmate who has not written in the forum is not named either, in the
+     * three requests that carry posts.
+     */
+    public function test_a_classmate_who_has_not_written_is_not_named(): void {
+        $this->resetAfterTest();
+
+        $people = $this->create_named_thread();
+        $this->getDataGenerator()->create_and_enrol(
+            $people->course,
+            'student',
+            ['firstname' => 'Pablo', 'lastname' => 'Sotelo']
+        );
+        $forumgenerator = $this->getDataGenerator()->get_plugin_generator('mod_forum');
+        $own = $forumgenerator->create_post([
+            'discussion' => $people->post->discussion,
+            'parent' => $people->post->id,
+            'userid' => $people->student->id,
+            'message' => 'I talked about it with Pablo Sotelo.',
+        ]);
+        $opening = $forumgenerator->create_discussion([
+            'course' => $people->course->id,
+            'forum' => $people->forum->id,
+            'userid' => $people->student->id,
+            'name' => 'Idea of Pablo',
+            'message' => 'Pablo Sotelo told me.',
+        ]);
+
+        $mock = $this->inject_mock(['reply' => 'Good idea of [PARTICIPANT_1].']);
+        $messagesink = $this->redirectMessages();
+        $this->run_post_task((int) $own->id, (int) $people->cm->id);
+        $this->assert_names_absent(['Pablo', 'Sotelo'], json_encode($mock->last_request()['body'], JSON_UNESCAPED_UNICODE));
+        $this->run_discussion_task((int) $opening->id, (int) $people->cm->id);
+        $this->assert_names_absent(['Pablo', 'Sotelo'], json_encode($mock->last_request()['body'], JSON_UNESCAPED_UNICODE));
+        $messagesink->close();
+
+        $this->setUser($people->teacher);
+        external\process_review::execute((int) $people->cm->id, (int) $people->student->id);
+        $this->assertSame('/forum/grade', $mock->last_request()['path']);
+        $this->assert_names_absent(['Pablo', 'Sotelo'], json_encode($mock->last_request()['body'], JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
      * FAI-PRIV-001-R1: the grading request carries no name or e-mail of the evaluated
      * student nor of the other authors of their discussions, and the feedback returned
      * to the teacher has the real name restored.
@@ -735,6 +777,27 @@ final class payload_contract_test extends \advanced_testcase {
             'userid' => $userid,
             'message' => $message,
         ]);
+    }
+
+    /**
+     * Runs the process_ai_discussion adhoc task for a discussion, capturing mtrace output.
+     *
+     * @param int $discussionid Discussion id.
+     * @param int $cmid Course module id.
+     * @return string Captured mtrace output.
+     */
+    private function run_discussion_task(int $discussionid, int $cmid): string {
+        $task = new task\process_ai_discussion();
+        $task->set_custom_data((object) ['discussionid' => $discussionid, 'cmid' => $cmid]);
+
+        ob_start();
+        try {
+            $task->execute();
+        } finally {
+            $output = ob_get_clean();
+        }
+
+        return (string) $output;
     }
 
     /**

@@ -30,6 +30,12 @@ namespace local_forum_ai\local;
  * apart needs a capability lookup per author and would disclose roles, while the
  * AI only needs to distinguish speakers.
  *
+ * The other people enrolled in the course may be named by an author without having written in
+ * the thread. Their names are replaced too, with the next [PARTICIPANT_N], once the course is set.
+ * Many names are also ordinary words ("Luz", "Rosa"), so a single name is only taken as such when
+ * it starts with a capital letter; two or more in a row are replaced in any case. Names of people
+ * outside the course and nicknames that are not in the profile cannot be recognised.
+ *
  * This is pseudonymisation, not anonymisation: the site keeps the mapping and the
  * request still carries internal ids.
  *
@@ -78,6 +84,26 @@ final class payload_pseudonymizer {
 
     /** @var int Number of [PARTICIPANT_N] labels handed out. */
     private int $participantcount = 0;
+
+    /** @var int|null Course whose enrolled people may be named in the texts. */
+    private ?int $courseid = null;
+
+    /** @var array<string, bool>|null Words of the names of the course, normalised; null until they are read. */
+    private ?array $coursewords = null;
+
+    /** @var array<string, string> Name found in a text (normalised) to its marker. */
+    private array $mentions = [];
+
+    /**
+     * Sets the course of the request, so the names of everyone enrolled in it are hidden too.
+     *
+     * @param int $courseid Course id.
+     * @return void
+     */
+    public function set_course(int $courseid): void {
+        $this->courseid = $courseid;
+        $this->coursewords = null;
+    }
 
     /**
      * Registers the student the request is about as [STUDENT_NAME].
@@ -140,7 +166,7 @@ final class payload_pseudonymizer {
         $text = self::check_result(preg_replace(self::EMAIL_PATTERN, self::EMAIL_MARKER, $text));
 
         if ($this->variants === []) {
-            return $text;
+            return $this->mask_course_names($text);
         }
 
         // Longest variants first, so a full name is replaced as a unit before its parts.
@@ -172,7 +198,7 @@ final class payload_pseudonymizer {
             PREG_UNMATCHED_AS_NULL
         );
 
-        return self::check_result($result);
+        return $this->mask_course_names(self::check_result($result));
     }
 
     /**
@@ -214,6 +240,132 @@ final class payload_pseudonymizer {
         }
 
         return $data;
+    }
+
+    /**
+     * Replaces the names of the people of the course, taking consecutive words as one name.
+     *
+     * @param string $text Text without the names of the authors.
+     * @return string The text without the names of the course.
+     */
+    private function mask_course_names(string $text): string {
+        $words = $this->course_words();
+        if ($words === []) {
+            return $text;
+        }
+
+        // A marker is matched whole, so its words are never taken for a name.
+        $found = preg_match_all(
+            '/\[[A-Z_]+(?:_\d+)?\]|(?<![\pL\pM\pN])\pL[\pL\pM]*(?![\pL\pM\pN])/u',
+            $text,
+            $matches,
+            PREG_OFFSET_CAPTURE
+        );
+        self::check_result($found === false ? null : $text);
+
+        $names = [];
+        $name = null;
+        $previousend = 0;
+        foreach ($matches[0] as [$word, $start]) {
+            $gap = substr($text, $previousend, $start - $previousend);
+            $previousend = $start + strlen($word);
+            if ($name !== null && !preg_match('/^[\s\'’\-\x{2010}-\x{2015}]+$/u', $gap)) {
+                $names[] = $name;
+                $name = null;
+            }
+            $key = $word[0] === '[' ? '' : self::normalise($word);
+            if (isset($words[$key])) {
+                $name ??= ['start' => $start, 'end' => 0, 'words' => 0, 'single' => false];
+                $name['end'] = $previousend;
+                $name['words']++;
+                // Scripts without letter case have no capital to look for.
+                $name['single'] = \core_text::strlen($word) >= self::MIN_WORD_LENGTH
+                    && preg_match('/^[\p{Lu}\p{Lo}]/u', $word);
+            } else if ($name !== null && !in_array($key, self::PARTICLES, true)) {
+                $names[] = $name;
+                $name = null;
+            }
+        }
+        if ($name !== null) {
+            $names[] = $name;
+        }
+
+        $names = array_filter($names, fn(array $name): bool => $name['words'] > 1 || $name['single']);
+        $result = '';
+        $position = 0;
+        foreach ($names as $name) {
+            $written = substr($text, $name['start'], $name['end'] - $name['start']);
+            $result .= substr($text, $position, $name['start'] - $position) . $this->label_mention($written);
+            $position = $name['end'];
+        }
+
+        return $result . substr($text, $position);
+    }
+
+    /**
+     * The marker of a name found in a text: the same one each time the name is written.
+     *
+     * @param string $written The name as written, which is what is restored.
+     * @return string
+     */
+    private function label_mention(string $written): string {
+        $key = self::normalise($written);
+        if (!isset($this->mentions[$key])) {
+            $this->participantcount++;
+            $this->mentions[$key] = '[PARTICIPANT_' . $this->participantcount . ']';
+            $this->displaynames[$this->mentions[$key]] = $written;
+        }
+
+        return $this->mentions[$key];
+    }
+
+    /**
+     * The words that make up the names of the people enrolled in the course. Read once per request.
+     *
+     * @return array<string, bool> Normalised words, as keys.
+     */
+    private function course_words(): array {
+        global $DB;
+
+        if ($this->courseid === null) {
+            return [];
+        }
+        if ($this->coursewords !== null) {
+            return $this->coursewords;
+        }
+
+        [$enrolledsql, $params] = get_enrolled_sql(\context_course::instance($this->courseid));
+        $people = $DB->get_recordset_sql(
+            "SELECT u.id, u.firstname, u.lastname, u.middlename, u.alternatename
+               FROM {user} u
+               JOIN ({$enrolledsql}) enrolled ON enrolled.id = u.id",
+            $params
+        );
+        $this->coursewords = [];
+        foreach ($people as $person) {
+            foreach (['firstname', 'lastname', 'middlename', 'alternatename'] as $field) {
+                $value = self::valid_utf8((string) ($person->{$field} ?? ''));
+                foreach (preg_split('/[^\pL\pM]+/u', $value, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
+                    $word = self::normalise($word);
+                    if (\core_text::strlen($word) >= self::MIN_PART_LENGTH && !in_array($word, self::PARTICLES, true)) {
+                        $this->coursewords[$word] = true;
+                    }
+                }
+            }
+        }
+        $people->close();
+
+        return $this->coursewords;
+    }
+
+    /**
+     * A word in the form names are compared in: lowercase and without accents.
+     *
+     * @param string $word
+     * @return string
+     */
+    private static function normalise(string $word): string {
+        return \core_text::strtolower(\core_text::specialtoascii($word));
     }
 
     /**

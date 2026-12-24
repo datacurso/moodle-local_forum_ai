@@ -312,4 +312,50 @@ final class payload_pseudonymizer_test extends \advanced_testcase {
             $this->markTestSkipped('aiprovider_datacurso is not installed.');
         }
     }
+
+    /**
+     * The names of people enrolled in the course who have not written in the thread are hidden
+     * too, and restored as they were written.
+     *
+     * @dataProvider mentioned_people_provider
+     * @param string $text Text of the student.
+     * @param string $expected Text that leaves the site.
+     */
+    public function test_people_of_the_course_named_in_a_text_are_hidden(string $text, string $expected): void {
+        $this->resetAfterTest();
+
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $student = $generator->create_and_enrol($course, 'student', ['firstname' => 'Ana', 'lastname' => 'Torres']);
+        $peer = $generator->create_and_enrol($course, 'student', ['firstname' => 'Bruno', 'lastname' => 'Díaz']);
+        $generator->create_and_enrol($course, 'student', ['firstname' => 'Pablo', 'lastname' => 'de la Cruz Márquez']);
+        $generator->create_and_enrol($course, 'student', ['firstname' => 'Luz', 'lastname' => 'Sotelo']);
+        $generator->create_user(['firstname' => 'Zoe', 'lastname' => 'Quiroga']);
+
+        $pseudonymizer = new payload_pseudonymizer();
+        $pseudonymizer->set_course((int) $course->id);
+        $pseudonymizer->set_student((int) $student->id);
+        $pseudonymizer->label_for((int) $peer->id);
+
+        $masked = $pseudonymizer->pseudonymize_text($text);
+        $this->assertSame($expected, $masked);
+        $this->assertStringNotContainsString('[PARTICIPANT_', $pseudonymizer->restore_text($masked));
+    }
+
+    /**
+     * Texts that name people of the course.
+     *
+     * @return array[]
+     */
+    public static function mentioned_people_provider(): array {
+        return [
+            'full name' => ['I asked Pablo de la Cruz Márquez today.', 'I asked [PARTICIPANT_2] today.'],
+            'one marker per name' => ['Pablo said so. Ask PABLO or Luz.', '[PARTICIPANT_2] said so. Ask [PARTICIPANT_2] or [PARTICIPANT_3].'],
+            'without accents, lowercase' => ['with pablo marquez', 'with [PARTICIPANT_2]'],
+            'an ordinary word' => ['La luz del sol.', 'La luz del sol.'],
+            'part of a longer word' => ['Pablos and Cruzada', 'Pablos and Cruzada'],
+            'next to an author' => ['Bruno Díaz, Pablo and Ana', '[PARTICIPANT_1], [PARTICIPANT_2] and [STUDENT_NAME]'],
+            'not in the course' => ['Zoe Quiroga', 'Zoe Quiroga'],
+        ];
+    }
 }
