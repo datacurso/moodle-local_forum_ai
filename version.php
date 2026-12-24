@@ -25,11 +25,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_forum_ai';
-$plugin->release = '1.1.7-wp';
-$plugin->version = 2026111201;
+$plugin->release = '1.1.9-wp';
+$plugin->version = 2026122300;
 $plugin->requires = 2024100700;
 $plugin->maturity = MATURITY_STABLE;
 $plugin->supported = [405, 405];
 $plugin->dependencies = [
-    'aiprovider_datacurso' => 2026111101,
+    'aiprovider_datacurso' => 2026121802,
 ];

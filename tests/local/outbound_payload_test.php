@@ -100,8 +100,8 @@ final class outbound_payload_test extends \advanced_testcase {
     }
 
     /**
-     * The grading payload keeps the discussions, drops Moodle ids and pseudonymises the
-     * evaluated student.
+     * The grading payload keeps the discussions and drops Moodle ids and every identifier of the
+     * evaluated student, pseudonym included.
      *
      * @covers ::for_grade
      */
@@ -127,8 +127,7 @@ final class outbound_payload_test extends \advanced_testcase {
 
         $this->assertSame(['forum_participations'], array_keys($payload));
         $item = $payload['forum_participations'][0];
-        $this->assertSame(['userid', 'participation'], array_keys($item));
-        $this->assertSame(str_repeat('a', 24) . '0000002a', $item['userid']);
+        $this->assertSame(['participation'], array_keys($item));
         $this->assertSame([
             'forum_id' => outbound_payload::FORUM_REFERENCE,
             'forum' => 'Cells',

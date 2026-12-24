@@ -8,7 +8,7 @@ This innovation helps educators save time, encourage meaningful participation, a
 
 ## Pre-requisites
 
-1. Moodle 4.5 to 5.2 (tested on Moodle 4.5, 5.0 and 5.2)
+1. Moodle Workplace 4.5
 2. Install the Moodle AI provider "DataCurso AI Provider". Download it for free from [https://moodle.org/plugins/aiprovider_datacurso/versions](https://moodle.org/plugins/aiprovider_datacurso/versions).
 3. In the DataCurso AI Provider settings, configure a valid license key as documented at [https://docs.datacurso.com/index.php?title=Datacurso_AI_Provider#Getting_license_keys](https://docs.datacurso.com/index.php?title=Datacurso_AI_Provider#Getting_license_keys).
 
@@ -216,3 +216,9 @@ All past AI responses — whether approved or rejected — are logged for tracea
    The detailed view displays both the original forum thread and the corresponding AI reply (approved or rejected).
 
    ![History_details](./_docs/images/local_forum_ai_history_details.png)
+
+## Request limit
+
+The Datacurso AI service counts the requests of every user. For this plugin the limit is **on by default: 30 requests per user per day** (automatic replies and "Review with AI" gradings count together). The value can be lowered for each tenant in the settings of the AI provider (Datacurso); tenants that share one licence share the strictest of their limits. The AI service enforces the default as a maximum: a higher value, or the limit switched off in Moodle, has no effect, and only DataCurso support can raise it for a site. What can be switched off there is the "one request at a time" rule.
+
+When the limit is reached, "Review with AI" shows the time the teacher can try again. An automatic reply is not lost: it waits for the end of the window and is generated then, and the teachers who review the replies of the forum receive one notification per window saying the replies are delayed.

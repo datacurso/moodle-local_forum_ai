@@ -182,13 +182,20 @@ final class privacy_provider_test extends provider_testcase {
             }
         }
 
-        foreach (['userid', 'evaluated_userid', 'provider_fields'] as $field) {
+        foreach (['userid', 'provider_fields'] as $field) {
             $this->assertArrayHasKey($field, $fields);
             $this->assertStringContainsStringIgnoringCase(
                 'pseudonym',
                 get_string_manager()->get_string($fields[$field], 'local_forum_ai', null, 'en')
             );
         }
+
+        // The evaluated student of a grading request travels without any identifier.
+        $this->assertArrayNotHasKey('evaluated_userid', $fields);
+        $this->assertStringContainsString(
+            'No user ID or pseudonym of the student',
+            get_string_manager()->get_string($fields['evaluated_participation'], 'local_forum_ai', null, 'en')
+        );
     }
 
     /**

@@ -52,6 +52,18 @@ final class payload_pseudonymizer {
     /** @var int Shortest single name part replaced on its own, to avoid wiping out short words. */
     private const MIN_PART_LENGTH = 2;
 
+    /** @var int Shortest word of a compound name replaced on its own. */
+    private const MIN_WORD_LENGTH = 3;
+
+    /**
+     * @var string[] Particles of compound surnames. Alone they are ordinary words ("de", "la",
+     * "van"), so they are only hidden as part of the whole name.
+     */
+    private const PARTICLES = [
+        'de', 'del', 'la', 'las', 'lo', 'los', 'el', 'y', 'e', 'da', 'das', 'do', 'dos', 'du', 'di',
+        'van', 'von', 'der', 'den', 'ten', 'ter', 'le', 'al', 'bin', 'ibn', 'st', 'mac', 'mc',
+    ];
+
     /** @var string Pattern for e-mail addresses inside free text. */
     private const EMAIL_PATTERN = '/[\pL\pN._%+\-]+@[\pL\pN\-]+(?:\.[\pL\pN\-]+)+/u';
 
@@ -137,7 +149,7 @@ final class payload_pseudonymizer {
 
         // One capturing group per variant, in a single pass: inserted markers are never rescanned.
         // Markers already present in the text are matched first and kept as they are.
-        $groups = array_map(fn(string $variant): string => '(' . preg_quote($variant, '/') . ')', $variants);
+        $groups = array_map(fn(string $variant): string => '(' . self::accent_insensitive($variant) . ')', $variants);
         $pattern = '/(\[(?:STUDENT_NAME|EMAIL|PARTICIPANT_\d+)\])|(?<![\pL\pN])(?:' . implode('|', $groups) .
             ')(?![\pL\pN])/iu';
 
@@ -232,14 +244,70 @@ final class payload_pseudonymizer {
             if (\core_text::strlen($candidate) < self::MIN_PART_LENGTH) {
                 continue;
             }
-            foreach (self::match_variants($candidate) as $variant) {
-                $key = \core_text::strtolower($variant);
+            $forms = self::match_variants($candidate);
+            foreach (self::name_words($candidate) as $word) {
+                $forms = array_merge($forms, self::match_variants($word));
+            }
+            foreach ($forms as $variant) {
+                // Accents are folded: "Marquez" and "Márquez" are the same name.
+                $key = \core_text::strtolower(\core_text::specialtoascii($variant));
                 // The first registration wins: the student keeps a name shared with a classmate.
                 if (!isset($this->variants[$key])) {
                     $this->variants[$key] = $marker;
                 }
             }
         }
+    }
+
+    /**
+     * The words of a compound name that are hidden on their own.
+     *
+     * "de la Cruz Pérez" is also written "Cruz" or "Pérez", and "Pérez-Cruz" as two words, so
+     * each word is a name by itself. Particles and very short words are not.
+     *
+     * @param string $name A name, possibly made of several words.
+     * @return string[] Words to hide on their own; empty when the name is a single word.
+     */
+    private static function name_words(string $name): array {
+        $words = preg_split('/[\s\-\x{2010}-\x{2015}]+/u', $name, -1, PREG_SPLIT_NO_EMPTY);
+        if ($words === false || count($words) < 2) {
+            return [];
+        }
+
+        $result = [];
+        foreach ($words as $word) {
+            $word = trim($word, ".,;:'\"()");
+            if (
+                \core_text::strlen($word) < self::MIN_WORD_LENGTH ||
+                in_array(\core_text::strtolower($word), self::PARTICLES, true)
+            ) {
+                continue;
+            }
+            $result[] = $word;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Pattern that matches a name whatever the accents: "Marquez" finds "Márquez" and the reverse.
+     *
+     * @param string $variant Name to look for.
+     * @return string Regular expression fragment, delimiter-safe for "/".
+     */
+    private static function accent_insensitive(string $variant): string {
+        $letters = preg_split('//u', \core_text::strtolower(\core_text::specialtoascii($variant)), -1, PREG_SPLIT_NO_EMPTY);
+        $classes = [
+            'a' => 'aàáâãäåāăą', 'e' => 'eèéêëēĕėęě', 'i' => 'iìíîïĩīĭįı', 'o' => 'oòóôõöøōŏő',
+            'u' => 'uùúûüũūŭůűų', 'n' => 'nñńņň', 'c' => 'cçćĉċč', 'y' => 'yýÿŷ', 's' => 'sśŝşš',
+            'z' => 'zźżž',
+        ];
+        $pattern = '';
+        foreach ($letters as $letter) {
+            $pattern .= isset($classes[$letter]) ? '[' . $classes[$letter] . ']' : preg_quote($letter, '/');
+        }
+
+        return $pattern;
     }
 
     /**

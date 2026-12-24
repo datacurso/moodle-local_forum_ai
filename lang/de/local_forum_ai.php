@@ -39,7 +39,7 @@ $string['allowedroles_help'] = 'Wählen Sie aus, auf welche Benutzerrollen die K
 $string['alreadysubmitted'] = 'Diese Anfrage wurde bereits genehmigt, abgelehnt oder existiert nicht.';
 $string['approve'] = 'Genehmigen';
 $string['autogradegrader'] = 'Bewertender Benutzer für automatische Freigaben';
-$string['autogradegrader_help'] = 'Wähle den Benutzer aus, der als Bewerter registriert wird, wenn KI-Feedback automatisch freigegeben wird. Es werden nur Benutzer angezeigt, die die Berechtigung zur Bewertung in diesem Kurs haben.';
+$string['autogradegrader_help'] = 'Wähle den Benutzer aus, in dessen Namen die KI-Antwort veröffentlicht und der als Bewerter registriert wird, wenn sie automatisch freigegeben wird. Die Liste zeigt die in diesem Kurs eingeschriebenen Benutzer, die Beiträge bewerten oder dieses Forum benoten können, sowie den hier bereits gespeicherten Bewerter, falls er nicht mehr eingeschrieben ist.';
 $string['backtocourse'] = 'Zurück zum Kurs';
 $string['backtodiscussion'] = 'Zurück zur Diskussion';
 $string['backup:includeai'] = 'KI-Forendaten in Sicherungen einschließen';
@@ -66,6 +66,7 @@ $string['enabled'] = 'KI aktivieren';
 $string['enablediainitconversation'] = 'KI-Antworten auf das Diskussionsthema aktivieren';
 $string['enablediainitconversation_help'] = 'Wenn diese Option aktiviert ist, kann die KI auf die erste Nachricht antworten, die die Diskussion startet. Es wird außerdem empfohlen, im folgenden Feld die Rolle „Lehrer“ auszuwählen. Wenn das Forum bewertbar ist und diese Option deaktiviert ist, bewertet die KI den Eingangsbeitrag jeder Diskussion nicht.';
 $string['enablediainitconversation_warning'] = 'Dieses Forum ist bewertbar, aber die KI-Antwort auf das Diskussionsthema ist deaktiviert: Die KI bewertet den Eingangsbeitrag jeder Diskussion nicht.';
+$string['error_ai_request_limit'] = 'Sie haben das Limit für KI-Anfragen erreicht, oder eine andere Ihrer Anfragen läuft noch. Bitte versuchen Sie es später erneut.';
 $string['error_aidisabled'] = 'KI-Funktionen sind derzeit von der Website-Administration deaktiviert.';
 $string['error_airequest'] = 'Die KI-Antwort konnte nicht geladen werden. Bitte versuchen Sie es später erneut oder wenden Sie sich an Ihren Administrator.';
 $string['error_allowedrolesrequired'] = 'Wählen Sie mindestens eine Rolle aus, auf die die KI antworten darf.';
@@ -117,6 +118,11 @@ $string['nohistory'] = 'Kein Verlauf genehmigter, abgelehnter oder abgelaufener 
 $string['noresponses'] = 'Keine Antworten zur Genehmigung ausstehend.';
 $string['notenantselected'] = 'Es ist kein Mandant ausgewählt. Wählen Sie mit der Mandantenauswahl den zu konfigurierenden Mandanten aus. Bis dahin sind die angezeigten Werte die Plugin-Standardwerte und können nicht gespeichert werden.';
 $string['notification_course_label'] = 'Kurs';
+$string['notification_delayed_fullmessage'] = 'Hallo {$a->firstname},
+
+Die KI-Antwort für die Diskussion "{$a->discussion}" im Forum "{$a->forum}" des Kurses "{$a->course}" konnte jetzt nicht erstellt werden, weil das KI-Anfragelimit erreicht wurde. Sie ging nicht verloren: Sie wird nach {$a->when} automatisch erstellt. Auch andere Antworten können bis dahin verzögert sein.';
+$string['notification_delayed_smallmessage'] = 'KI-Antwort verzögert bis {$a->when} in "{$a->discussion}"';
+$string['notification_delayed_subject'] = 'KI-Antwort wegen Anfragelimit verzögert';
 $string['notification_fullmessage'] = 'Hallo {$a->firstname},
 
 Für die Diskussion "{$a->discussion}" im Forum "{$a->forum}" (Kurs: {$a->course}) wurde eine KI-generierte Antwort erstellt.
@@ -148,11 +154,12 @@ $string['preview'] = 'KI-Nachricht';
 $string['privacy:metadata:datacurso_ai'] = 'Die Inhalte von Forenbeiträgen werden an den externen KI-Dienst von Datacurso gesendet, um Antworten und Bewertungen zu erzeugen.';
 $string['privacy:metadata:datacurso_ai:author_name'] = 'Name der Beitragsautorin bzw. des Beitragsautors, der nur als pseudonymisierte Kennzeichnung [STUDENT_NAME] gesendet und in der KI-Antwort vor dem Speichern wiederhergestellt wird.';
 $string['privacy:metadata:datacurso_ai:course_activity'] = 'Namen von Kurs, Forum und Diskussion, die die KI-Anfrage kontextualisieren.';
-$string['privacy:metadata:datacurso_ai:evaluated_userid'] = 'Bei einer KI-Bewertungsanfrage ein Pseudonym der bzw. des Teilnehmenden, deren bzw. dessen Forumsbeteiligung bewertet wird (niemals die Moodle-Benutzer-ID), mit dem Text der Beiträge und den Titeln der Diskussionen (der Name wird durch [STUDENT_NAME] ersetzt und E-Mail-Adressen werden als [EMAIL] maskiert). Es wird keine Foren-, Diskussions- oder Beitrags-ID gesendet.';
+$string['privacy:metadata:datacurso_ai:evaluated_participation'] = 'Bei einer KI-Bewertungsanfrage der Text der Beiträge und die Titel der Diskussionen der bzw. des Teilnehmenden, deren bzw. dessen Forumsbeteiligung bewertet wird (der Name wird durch [STUDENT_NAME] ersetzt und E-Mail-Adressen werden als [EMAIL] maskiert). Es wird weder eine Benutzer-ID noch ein Pseudonym der bzw. des Teilnehmenden und keine Foren-, Diskussions- oder Beitrags-ID gesendet.';
 $string['privacy:metadata:datacurso_ai:grading_configuration'] = 'Bei einer KI-Bewertungsanfrage die Bewertungseinstellung des gesamten Forums: die Höchstbewertung oder Skala und die Definition der Bewertungsrubrik oder des Bewertungsleitfadens.';
 $string['privacy:metadata:datacurso_ai:post_content'] = 'Text des Forenbeitrags und Titel der Diskussion, die an den KI-Dienst gesendet werden. Die Namen der Autorin bzw. des Autors und der Diskussionsteilnehmenden werden durch ihre Kennzeichnungen ersetzt und E-Mail-Adressen als [EMAIL] maskiert.';
-$string['privacy:metadata:datacurso_ai:provider_fields'] = 'Das KI-Anbieter-Plugin (aiprovider_datacurso) fügt jeder Anfrage die Website-Kennung, die Website-URL sowie Pseudonym, Zeitzone und Sprache des Benutzers hinzu, in dessen Namen sie gestellt wird; siehe die Datenschutzerklärung dieses Plugins.';
+$string['privacy:metadata:datacurso_ai:provider_fields'] = 'Das KI-Anbieter-Plugin (aiprovider_datacurso) fügt jeder Anfrage die Website-Kennung, die Website-URL sowie Pseudonym und Sprache des Benutzers hinzu, in dessen Namen sie gestellt wird; die Zeitzone sendet es bei diesen Forumsanfragen nicht; siehe die Datenschutzerklärung dieses Plugins.';
 $string['privacy:metadata:datacurso_ai:requester'] = 'Eine KI-Bewertungsanfrage wird im Namen der anfragenden Lehrkraft gestellt, und der KI-Anbieter ordnet sie dieser Lehrkraft zu.';
+$string['privacy:metadata:datacurso_ai:service_retention'] = 'Der Datacurso-KI-Dienst verarbeitet jede Anfrage im Arbeitsspeicher und speichert die Forenbeiträge nicht, dort gibt es also nichts zu löschen. Die Dienste speichern die Zähler des Nutzungslimits und die technischen Einträge jeder Anfrage unter dem Pseudonym der Person, die sie stellt. Ihre Löschung und ihr Export werden unter Angabe des Pseudonyms beim Datacurso-Support angefordert. Der Verbrauch jeder Anfrage wird mit demselben Pseudonym für die Abrechnung im Guthabenverzeichnis des Datacurso-Shops erfasst und aufbewahrt, solange die Lizenz besteht. Das Löschen und Exportieren dieses Verzeichnisses erfolgt standardmäßig nicht automatisch, sondern wird unter Angabe des Pseudonyms beim Datacurso-Support angefordert. Das Pseudonym ist für alle Anfragen einer Person auf dieser Website absichtlich gleich, weil das Nutzungslimit pro Person gezählt wird.';
 $string['privacy:metadata:datacurso_ai:thread_authors'] = 'Autorinnen und Autoren der früheren Beiträge der Diskussion, die Dritte sind (Mitlernende und Lehrkräfte), werden nur als pseudonymisierte Kennzeichnungen wie [PARTICIPANT_1] gesendet, die innerhalb einer Anfrage gleich bleiben.';
 $string['privacy:metadata:datacurso_ai:thread_history'] = 'Text der früheren Beiträge der Diskussion, die von Dritten verfasst wurden, als Gesprächskontext gesendet, mit ersetzten Namen der Teilnehmenden und maskierten E-Mail-Adressen.';
 $string['privacy:metadata:datacurso_ai:userid'] = 'Ein Pseudonym des Benutzers, in dessen Namen die KI-Anfrage gestellt wird: ein websitebezogenes Token, das mit einem Geheimnis abgeleitet wird, das die Website nie verlässt, niemals die Moodle-Benutzer-ID.';
